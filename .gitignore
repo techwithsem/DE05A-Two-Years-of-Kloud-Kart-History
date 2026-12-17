@@ -1,0 +1,17 @@
+﻿# secrets
+.env
+.env.local
+
+# local python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# generated output
+work/baseline_report.csv
+spark-warehouse/
+metastore_db/
+.ipynb_checkpoints/

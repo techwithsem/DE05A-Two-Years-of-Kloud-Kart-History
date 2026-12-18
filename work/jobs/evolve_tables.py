@@ -37,6 +37,16 @@ def partition_by_day(spark: SparkSession, table: str, column: str) -> None:
     spark.sql(f"ALTER TABLE {table} WRITE ORDERED BY category, {column}")
 
 
+def group_writes_by_day(spark: SparkSession, table: str) -> None:
+    """send each day to one writer task, then sort within it by category.
+
+    write ordered by switches the table to range distribution, which first samples
+    the whole month to find split points. hash by day needs no sample and still gives
+    one sorted file per day.
+    """
+    spark.sql(f"ALTER TABLE {table} SET TBLPROPERTIES ('write.distribution-mode' = 'hash')")
+
+
 def main() -> None:
     """make both changes, then fill finance's reasons by re-applying the corrections."""
     args = options(__doc__ or "")
@@ -44,6 +54,7 @@ def main() -> None:
     add_correction_reason(spark)
     for table, column in _DAY_LAYOUT.items():
         partition_by_day(spark, table, column)
+        group_writes_by_day(spark, table)
     refresh_after_corrections(Run(spark, DataPaths(args.data)))
     spark.stop()
 

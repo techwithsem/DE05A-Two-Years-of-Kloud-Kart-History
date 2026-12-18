@@ -1,8 +1,5 @@
 # ADR 0002: Daily partitions for Adwoa's last 90 days
 
-- **Status:** accepted
-- **Date:** 2026-12-18
-
 ## Context
 
 The mid-lab change: Adwoa now mostly asks about **the last 90 days, by day and by

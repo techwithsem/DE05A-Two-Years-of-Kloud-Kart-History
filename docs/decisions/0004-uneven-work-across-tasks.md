@@ -1,7 +1,5 @@
 # ADR 0004: Handling uneven work across tasks (skew)
 
-- **Status:** accepted
-- **Date:** 2026-12-17
 
 ## Context
 

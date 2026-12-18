@@ -4,3 +4,6 @@ pandas  s010        72s  exit=137 peak=1890 MiB
 pandas  full        59s  exit=137 peak=1985 MiB
 duckdb  full       363s  exit=0   peak=1610 MiB (includes pip install)
 done; C: free 5G
+generated s005 (scale 0.05) in 37s, 170M
+pandas  s005        70s  exit=137 peak=1904 MiB
+duckdb  triple     416s  exit=1   peak=1644 MiB (includes pip install)

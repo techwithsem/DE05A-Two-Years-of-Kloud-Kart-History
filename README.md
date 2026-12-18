@@ -61,6 +61,7 @@ Every job reads `--data` (default `/home/jovyan/data/history`). Add
 | `maintain_tables.py` | merges small files (last 90 days by day, older history by month), removes old versions and unused files, and prints what each step changed |
 | `evolve_tables.py` | the mid-lab change: day partitions and the correction reason column |
 | `show_runs.py` | did the last run finish? which run wrote each table version? |
+| `find_leftovers.py` | lists data files a stopped run left behind, and when they can be cleaned up |
 | `rollback_table.py --table events --tag full_build` | puts a table back on a known good version |
 | `explore_data.py` | the checks behind `docs/data_findings.md` |
 

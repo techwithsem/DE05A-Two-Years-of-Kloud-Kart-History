@@ -3,42 +3,75 @@
 Every number here comes from a timed run on the lab machine, never an estimate. The logs
 are in `work/logs/`, named in each section.
 
-- **Lab machine:** Spark in one container, pinned to 4 CPUs and 6 GB with no swap. The
-  "laptop" baseline container is pinned to 2 CPUs and 2 GB with no swap.
+- **Lab machine:** one laptop (15.8 GB of memory, 6 cores). Spark runs in one container,
+  pinned to 4 CPUs and 6 GB with no swap. The "laptop" baseline container is pinned to
+  2 CPUs and 2 GB with no swap.
 - **Data:** the full history is 2.16 GB in 9,255 files: 107.9 million raw events and
   5.3 million raw order lines over two years.
+- **Conditions matter on a laptop.** On 18 December the battery ran low, and Windows was
+  short of memory and paging the Docker VM. Runs made then are marked; run 6 was made on
+  the charger with 4.3 GB of memory free.
 
 ## The targets
 
-| Target | Measured | Held? |
+| Target | Best measured | Held? |
 |---|---|---|
-| Full rebuild in under 20 minutes | **21 min 56 s** end to end (run 4); the pipeline's own timer says 21 min 32 s | **No, missed by about 2 minutes** |
-| One month in under 3 minutes: December 2024 | **2 min 54 s** end to end (pipeline 161 s) | Yes |
-| One month in under 3 minutes: November 2025 | **3 min 7 s** end to end (pipeline 172 s) | **No, by 7 s** end to end; yes by the pipeline's timer |
+| Full rebuild in under 20 minutes | **21 min 56 s** (run 4); **22 min 50 s** in fair conditions on 18 December (run 6) | **No, missed by 2 to 3 minutes** |
+| One month in under 3 minutes, before the mid-lab change | **2 min 54 s** (December 2024); 3 min 7 s (November 2025) | Yes for December 2024; November 2025 by 7 s |
+| One month in under 3 minutes, after the mid-lab change | 4 min 26 s with the layout as first changed; _pending_ with writes grouped by day | **No** (see below) |
+| Reprocessed month matches a full rebuild | 0 extra and 0 missing rows, every time it was checked (4 checks) | Yes |
 
-The reprocessed November 2025 matches the full rebuild exactly: 0 extra and 0 missing rows
-in `events`, `order_lines` and `hourly_activity` (`compare_2025-11.log`). Every run's row
-counts balanced (`row_counts`, all `balanced = true`).
+Every full run's row counts balanced (51 of 51 lines `balanced = true`).
 
-**Why the rebuild misses.** Events take 1,022 s of the 1,292 s (79%). They are built one
-month at a time, about 40 s per month for 25 months (`run4_full_final.log`):
+### Why the full rebuild misses
 
-| Step | Run 4 |
-|---|---:|
-| Check exports | 7.9 s |
-| Reference tables | 12.5 s |
-| Events, 25 months | 1,022.0 s |
-| Order lines | 67.3 s |
-| Corrections | 25.8 s |
-| Promotion report | 78.3 s |
-| Row counts (re-reads every raw file) | 74.6 s |
-| **Total** | **1,292.2 s** |
+Events take three quarters of the time. They are built in passes over the raw folders.
 
-A month's fixed cost is small: the nearly empty month of October 2026 (470 events) takes
-2.4 s. The 40 s is real work: reading, checking, finding resent copies and writing. A
-single pass over all months was tried and rejected because it filled the disk (ADR 0004).
-Closing the gap needs about 9 s less per month, so the next step is to test one setting at
-a time on a single month (3 minutes per test) before paying for another 22-minute rebuild.
+| Step | Run 4 (17 Dec) | Run 5 (18 Dec, low battery, paging) | Run 6 (18 Dec, fair) |
+|---|---:|---:|---:|
+| Check exports | 7.9 s | 14.1 s | 4.8 s |
+| Reference tables | 12.5 s | 11.8 s | 13.1 s |
+| Events | 1,022.0 s (25 one-month passes) | 1,190.7 s (13 two-month passes) | 1,020.4 s (13 two-month passes) |
+| Order lines | 67.3 s | 79.2 s | 73.2 s |
+| Corrections | 25.8 s | 30.8 s | 26.0 s |
+| Promotion report | 78.3 s | 108.0 s | 137.1 s |
+| Row counts (re-reads every raw file) | 74.6 s | 77.4 s | 77.4 s |
+| **Pipeline total** | **1,292.2 s** | **1,515.2 s** | **1,355.1 s** |
+| **End to end, with Spark start-up** | **21 min 56 s** | **25 min 41 s** | **22 min 50 s** |
+
+- **Where the events time goes,** timed part by part on three months
+  (`month_parts` benchmark): reading and checking the month into memory 17 to 24 s,
+  finding repeated ids 5 to 8 s, writing 16 to 23 s. Garbage collection was 4.9% of task
+  time in run 4, and nothing spilled to disk. The 4 cores were 85% busy on average, so
+  the time is real work, not waiting.
+- **Tried and rejected: not keeping the month in memory.** It was slower or equal in all
+  three months (54.5 against 50.8 s, 58.0 against 44.3 s, 42.6 against 43.3 s).
+- **Tried and kept: two months per pass.** A month reads its own folders plus the next
+  ones for late events, so an old-storefront month reads 6.6 million rows to keep 3.3
+  million. Two months per pass reads those late folders once. Back to back on the same
+  session, a pass of two months took 77.1 s against 106.7 s for the two months apart, and
+  91.3 s against 111.3 s. **End to end it made no difference:** 1,020 s of events in run 6
+  against 1,022 s in run 4. It is kept because it reads fewer rows and was never slower.
+- **The machine itself varies by more than the gap.** The promotion report, unchanged
+  code, took 78 s, 108 s and 137 s in three runs. A 2 to 3 minute miss is within what the
+  same laptop does on different hours.
+
+**What would close the gap,** next in line: build the hourly event counts while each
+pass's rows are already in memory, instead of reading all 108 million events back for the
+promotion report (78 to 137 s); and run with a machine that is not also running Windows
+applications.
+
+### One month after the mid-lab change
+
+The mid-lab change (ADR 0002) adds `WRITE ORDERED BY category, event_ts`. Iceberg then
+uses range distribution: it first samples the whole month to find split points, then
+moves every row. The events step of a month went from 54 to 61 s to 92 to 100 s:
+
+| Run | Events step | Month, pipeline | End to end |
+|---|---:|---:|---:|
+| Before the change (18 Dec) | 61.2 s | 194.8 s | 3 min 47 s |
+| After the change, range distribution | 100.0 s | 239.5 s | 4 min 26 s |
+| After the change, writes grouped by day (hash) | _pending_ | _pending_ | _pending_ |
 
 ## Adwoa's pandas script: where and why it fails
 
@@ -48,33 +81,34 @@ Peak memory is sampled every second with `docker stats` (`baseline_summary.log`)
 | Data | Size | Time | Peak memory | Result |
 |---|---|---:|---:|---|
 | Scale 0.02 (dev copy) | 113 MB | 84 s | 1,455 MiB | Finishes |
+| Scale 0.05 | 170 MB | 70 s | 1,904 MiB | **Killed: out of memory (exit 137)** |
 | Scale 0.1 | about 220 MB | 72 s | 1,890 MiB | **Killed: out of memory (exit 137)** |
 | Full history | 2.1 GB | 59 s | 1,985 MiB | **Killed: out of memory (exit 137)** |
 
-- **Where it fails:** while loading the clickstream. Both failed runs stop right after
-  "reading 9,203 files" (`baseline_pandas_s010.log`, `baseline_pandas_full.log`), before
-  any calculation.
-- **Why:** the script reads every event file into one table in memory. At scale 0.02 that
-  table already uses 71% of the 2 GB. Five times the data cannot fit.
-- **Largest size it survives:** 0.02 of today's volume. It fails at 0.1, so its limit lies
-  between 2% and 10% of today's data. Scales 0.25 and 0.5 were not run, since 0.1 already fails.
+- **Where it fails:** while loading the clickstream, right after "reading 9,203 files",
+  before any calculation (`baseline_pandas_*.log`).
+- **Why:** it reads every event file into one table in memory. At scale 0.02 that table
+  already uses 71% of the 2 GB.
+- **Largest size it survives: 2% of today's volume.** It fails at 5%.
 
 ## The same job on one machine, in DuckDB
 
 `work/baseline/duckdb_promo_report.py` does the same cleaning and builds the same
-74-promotion report, in the same 2 CPU / 2 GB container (`baseline_duckdb_full.log`).
+74-promotion report.
 
-| Data | Time | Peak memory | Result |
-|---|---:|---:|---|
-| Full history | 301 s (5 min 1 s) | 1,610 MiB (`docker stats`); 2,048 MB counting the file cache | Finishes, 74 promotions |
+| Data | Machine | Time | Peak memory | Result |
+|---|---|---:|---:|---|
+| Today | 2 CPUs, 2 GB | 301 s (5 min 1 s) | 1,610 MiB | Finishes, 74 promotions |
+| 3 × today | 2 CPUs, 2 GB | stopped after about 6 min | 1.3 GiB, its whole limit | **Out of memory** while removing duplicate events |
+| 3 × today | 4 CPUs, 6 GB (Spark's budget) | _pending_ | _pending_ | _pending_ |
 
-Almost all of it (287 s) is turning 108 million events into hourly counts. DuckDB streams
-the files instead of holding them all in memory, so it finishes on the laptop where pandas
-cannot.
+DuckDB streams the files, so it finishes today's volume on the laptop where pandas
+cannot. At triple volume, the duplicate check has to remember 324 million event ids at
+once, and 2 GB is not enough.
 
 This is not the same work as the Spark rebuild. DuckDB builds only the report. Spark also
 writes every clean table, the rejected rows with their reasons, the corrections audit and
-the row count check, in Iceberg tables that support time travel and one-month reprocessing.
+the row count check, in Iceberg tables with time travel and one-month reprocessing.
 
 ## The pipeline in Spark, with Spark UI evidence
 
@@ -84,15 +118,27 @@ summary is saved in `docs/evidence/run4_full_final_stages.json`:
 
 - 335 stages, 1,304 s
 - 1,508 MB shuffled in total, **0 MB spilled** to disk
-- The slowest stages are short tasks waiting on each other, not one overloaded task. The
-  longest stage took 62.5 s, but its slowest task took only 1.1 s, with a median of 0.7 s.
+- The slowest stages are many short tasks, not one overloaded task: the longest stage took
+  62.5 s, but its slowest task took 1.1 s (median 0.7 s)
+
+## Triple volume
+
+**Method:** the history read three times, with each extra copy given its own event and
+order ids (`--copies 3`), so the copies count as new data rather than being removed as
+duplicates. Spark wrote to a separate namespace (`KK_NAMESPACE=lake.kk3x`).
+
+| Tool | Machine | Time | Result |
+|---|---|---:|---|
+| DuckDB | 2 CPUs, 2 GB | about 6 min | **Out of memory** |
+| DuckDB | 4 CPUs, 6 GB | _pending_ | _pending_ |
+| Spark pipeline, full rebuild | 4 CPUs, 6 GB | _pending_ | _pending_ |
 
 ## Tuning steps
 
 Runs 1 and 2 stopped during March 2025 when the Spark driver lost its connection; the log
-does not record why. So the fair comparison is the first six months of events
-(September 2024 to February 2025), which every run finished. The settings are read from
-each run's Spark event log.
+does not record why. So the fair comparison is the first six months of events (September
+2024 to February 2025), which every run finished. Settings are read from each run's Spark
+event log.
 
 | Run | What changed | First 6 months of events | Full rebuild |
 |---|---|---:|---:|
@@ -100,6 +146,7 @@ each run's Spark event log.
 | 2 | + 16 MB read splits, zstd for shuffle files | 410.7 s (−8%) | stopped |
 | 3 | + uncompressed in-memory cache, `none` write distribution for events, hashed duplicate check (ADR 0004) | 201.9 s (−51%) | 25 min 52 s |
 | 4 | + at most 16 tasks per month (`coalesce(16)`) | 213.2 s | **21 min 56 s** |
+| 6 | + two months per pass | 206.7 s | 22 min 50 s |
 
 - **Run 2 to run 3 changed several things at once,** so their separate effects are not
   known. ADR 0004 measures the biggest one: with `hash` distribution, each month was
@@ -128,36 +175,35 @@ views, cart adds and purchases by day and category for the last 90 days (`layout
   larger than gzip's, and gzip takes 38% longer to write. The tables use zstd.
 - **Partitioning:** daily partitions read the fewest bytes (263 MB) because they skip 30
   whole days. They are still slower than monthly ones: at this volume a day is only about
-  3 MB, so the time goes into opening 91 small files. Monthly partitions answer fastest.
+  3 MB, so the time goes into opening 91 small files. ADR 0002 explains the choice.
 
 ## Table maintenance
 
 `maintain_tables.py` runs compaction, then version expiry (keeping the newest 5), then
-orphan file clean-up, on every table (`maintain_tables.log`).
+removal of unused files, and prints what each step did.
 
-| Table | Files before → after | Versions before → after |
-|---|---|---|
-| events | 265 → 795 | 28 → 5 |
-| order_lines | 54 → 791 | 6 → 6 |
-| rejected_rows | 3 → 3 | 34 → 5 |
-| products, promotions, hourly_activity | unchanged | unchanged |
+**First version (`maintain_tables.log`, before the fix).** Compaction wrote everything into
+the newest layout, daily, so it made the small-file problem worse: `events` went from 265
+to 795 files, and `order_lines` from 54 to 791 files of 0.1 MB on average.
 
-- **Version expiry worked:** 28 → 5 versions for `events`, 34 → 5 for `rejected_rows`.
-- **Compaction made the file count worse.** The mid-lab change moved `events` and
-  `order_lines` to daily partitions, while the old files stayed monthly. Compaction
-  rewrites every file into the table's current layout, so two years of monthly files
-  became about 790 daily ones. `order_lines` files fell to 0.1 MB on average. The rows are
-  unchanged and still balance; only reads get slower, as the layout tests predict.
-- **Orphan clean-up** only deletes files older than 24 hours, Iceberg's own lower limit.
-  An earlier version of the job asked for 60 minutes, and Iceberg refused it
-  (`maintain_tables_orphan_limit_error.log`).
-- **The disk is the real limit.** The first maintenance run filled the machine's disk and
-  crashed (`maintain_tables_crash_diskfull.log`). The finished run used 2 GB of driver
-  memory instead of 4 GB.
+**Fixed version (`maintain_tables_v5.log`).** The months holding the last 90 days are
+merged into daily files; older history is merged back into the monthly layout.
 
-## Triple volume
+| Table | Compaction | Files before → after | Versions before → after |
+|---|---|---|---|
+| events | recent: 59 files into 156 daily ones; older: 342 files into 52 monthly ones | 435 (3.9 MB average) → **242 (6.0 MB)** | 16 → 5 |
+| order_lines | older: 19 files rewritten | 86 → 86 | 8 → 7 |
+| rejected_rows | nothing to merge | 3 → 3 | 24 → 5 (2 data files freed) |
+| products, promotions, hourly_activity | nothing to merge | unchanged | 4 to 5, already within the limit |
 
-Not measured. A triple-volume run (reading the history three times) writes three times the
-tables and temporary files, and the lab machine had about 5 GB of disk free. So whether one machine still meets
-the targets at three times today's volume is not proven. The single-pass attempt (ADR 0004)
-already showed that the disk, not the CPUs, runs out first.
+- **Named versions are kept on purpose.** `order_lines` keeps 7 versions because the
+  `before_corrections`, `after_corrections` and `full_build` tags hold theirs; that is
+  what makes the corrections auditable by time travel. The same tags keep the files that
+  compaction replaced, so their disk space comes back only when the tags move to a newer
+  version.
+- **Unused files:** none were old enough to delete. Iceberg deletes only files older than
+  24 hours. An earlier version of the job asked for 60 minutes, and Iceberg refused
+  (`maintain_tables_orphan_limit_error.log`). The 6 files left by the first practice drill
+  (6.1 MB, `find_leftovers.py`) become removable on 19 December.
+- **The disk is the real limit.** The first maintenance run filled the laptop's disk and
+  crashed (`maintain_tables_crash_diskfull.log`). The runbook now asks for 10 GB free.

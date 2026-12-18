@@ -153,6 +153,14 @@ def options() -> argparse.Namespace:
         default=1,
         help="load test only: read every export this many times (3 = triple volume)",
     )
+    parser.add_argument(
+        "--memory-limit",
+        default=MEMORY_LIMIT,
+        help=f"most memory duckdb may use (default {MEMORY_LIMIT}, for the 2 gb laptop)",
+    )
+    parser.add_argument(
+        "--threads", type=int, default=THREADS, help=f"cores to use (default {THREADS})"
+    )
     return parser.parse_args()
 
 
@@ -209,8 +217,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="duckdb_spill_") as spill:
         con = duckdb.connect(
             config={
-                "memory_limit": MEMORY_LIMIT,
-                "threads": THREADS,
+                "memory_limit": args.memory_limit,
+                "threads": args.threads,
                 "temp_directory": spill,
                 # row order does not matter here, and keeping it costs memory
                 "preserve_insertion_order": False,

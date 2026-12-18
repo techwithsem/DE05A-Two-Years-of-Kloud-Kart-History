@@ -1,8 +1,5 @@
 # ADR 0003: How duplicates and Finance's corrections are applied
 
-- **Status:** accepted
-- **Date:** 2026-12-17
-
 ## Context
 
 Three kinds of repeated or changed rows reach the pipeline. Each one changes promotion

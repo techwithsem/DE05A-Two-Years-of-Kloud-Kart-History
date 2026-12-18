@@ -1,0 +1,142 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 10:21:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 10:21:20 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 10:21:20 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 10:21:20 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 10:21:20 INFO ResourceUtils: ==============================================================
+26/12/17 10:21:20 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 10:21:20 INFO ResourceUtils: ==============================================================
+26/12/17 10:21:20 INFO SparkContext: Submitted application: build_history
+26/12/17 10:21:20 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 10:21:20 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 10:21:20 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 10:21:20 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 10:21:20 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 10:21:20 INFO Utils: Successfully started service 'sparkDriver' on port 42013.
+26/12/17 10:21:20 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 10:21:20 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 10:21:20 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 10:21:20 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 10:21:20 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 10:21:20 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-b5b4548f-9347-4a79-b470-689508d3d9a1
+26/12/17 10:21:20 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 10:21:21 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 10:21:21 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 10:21:21 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://56a3eaf67407:42013/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797502880056
+26/12/17 10:21:21 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 10:21:21 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 10:21:21 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 10:21:21 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 10:21:21 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 10:21:21 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 10:21:21 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 10:21:21 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 10:21:21 INFO Executor: Starting executor ID driver on host 56a3eaf67407
+26/12/17 10:21:21 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 10:21:21 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 10:21:21 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 10:21:21 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/17 10:21:21 INFO Executor: Fetching spark://56a3eaf67407:42013/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797502880056
+26/12/17 10:21:21 INFO TransportClientFactory: Successfully created connection to 56a3eaf67407/172.18.0.2:42013 after 37 ms (0 ms spent in bootstraps)
+26/12/17 10:21:21 INFO Utils: Fetching spark://56a3eaf67407:42013/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-0206352e-f37e-42f1-9d1c-3e19603e51e5/userFiles-d817d8d2-b17c-41d2-abef-6daaeb503a37/fetchFileTemp5770158327743648000.tmp
+26/12/17 10:21:22 INFO Executor: Adding file:/tmp/spark-0206352e-f37e-42f1-9d1c-3e19603e51e5/userFiles-d817d8d2-b17c-41d2-abef-6daaeb503a37/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 10:21:22 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42219.
+26/12/17 10:21:22 INFO NettyBlockTransferService: Server created on 56a3eaf67407:42219
+26/12/17 10:21:22 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 10:21:22 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 56a3eaf67407, 42219, None)
+26/12/17 10:21:22 INFO BlockManagerMasterEndpoint: Registering block manager 56a3eaf67407:42219 with 2.2 GiB RAM, BlockManagerId(driver, 56a3eaf67407, 42219, None)
+26/12/17 10:21:22 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 56a3eaf67407, 42219, None)
+26/12/17 10:21:22 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 56a3eaf67407, 42219, None)
+26/12/17 10:21:22 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797502881370/events_1_local-1797502881370.zstd
+run 32c2d2f67afe: all months from /home/jovyan/data/dev
+  check exports               2.9 s
+  reference tables            9.7 s
+  events 2024-10             13.0 s
+  events 2024-11              5.7 s
+  events 2024-12              5.0 s
+  events 2025-01              4.1 s
+  events 2025-02              4.0 s
+  events 2025-03              4.1 s
+  events 2025-04              3.8 s
+  events 2025-05              3.9 s
+  events 2025-06              4.5 s
+  events 2025-07             16.3 s
+  events 2025-08             23.6 s
+  events 2025-09             21.9 s
+  events 2025-10             13.9 s
+  events 2025-11              4.4 s
+  events 2025-12              4.9 s
+  events 2026-01              3.9 s
+  events 2026-02              4.4 s
+  events 2026-03              3.9 s
+  events 2026-04              4.2 s
+  events 2026-05              3.8 s
+  events 2026-06              4.4 s
+  events 2026-07              4.0 s
+  events 2026-08              4.6 s
+  events 2026-09              5.5 s
+  events 2026-10              1.5 s
+  events                    199.1 s
+  order lines                 8.1 s
+  corrections                 7.7 s
+26/12/17 10:25:27 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/17 10:25:27 WARN DataSourceV2Strategy: Can't translate true to source filter, unsupported expression
+  promotion report           16.4 s
++-----------+------------+--------+----------+-------------+--------+
+|source     |record_month|raw_rows|clean_rows|rejected_rows|balanced|
++-----------+------------+--------+----------+-------------+--------+
+|corrections|NULL        |35      |28        |7            |true    |
+|events     |2024-10-01  |65105   |65105     |0            |true    |
+|events     |2024-11-01  |69379   |69379     |0            |true    |
+|events     |2024-12-01  |99500   |99500     |0            |true    |
+|events     |2025-01-01  |66927   |66927     |0            |true    |
+|events     |2025-02-01  |67682   |67682     |0            |true    |
+|events     |2025-03-01  |75008   |75008     |0            |true    |
+|events     |2025-04-01  |76400   |76400     |0            |true    |
+|events     |2025-05-01  |80625   |80625     |0            |true    |
+|events     |2025-06-01  |78220   |78220     |0            |true    |
+|events     |2025-07-01  |80018   |80018     |0            |true    |
+|events     |2025-08-01  |83750   |83750     |0            |true    |
+|events     |2025-09-01  |83265   |83265     |0            |true    |
+|events     |2025-10-01  |90342   |90342     |0            |true    |
+|events     |2025-11-01  |93531   |93531     |0            |true    |
+|events     |2025-12-01  |136291  |136291    |0            |true    |
+|events     |2026-01-01  |90302   |90302     |0            |true    |
+|events     |2026-02-01  |96603   |88361     |8242         |true    |
+|events     |2026-03-01  |99302   |99302     |0            |true    |
+|events     |2026-04-01  |100495  |100495    |0            |true    |
+|events     |2026-05-01  |104270  |104270    |0            |true    |
+|events     |2026-06-01  |102320  |102320    |0            |true    |
+|events     |2026-07-01  |107420  |107420    |0            |true    |
+|events     |2026-08-01  |111326  |111326    |0            |true    |
+|events     |2026-09-01  |106946  |106946    |0            |true    |
+|events     |2026-10-01  |46      |46        |0            |true    |
+|order_lines|2024-10-01  |2890    |2890      |0            |true    |
+|order_lines|2024-11-01  |3228    |3228      |0            |true    |
+|order_lines|2024-12-01  |4717    |4717      |0            |true    |
+|order_lines|2025-01-01  |3114    |3114      |0            |true    |
+|order_lines|2025-02-01  |3226    |3226      |0            |true    |
+|order_lines|2025-03-01  |3534    |3534      |0            |true    |
+|order_lines|2025-04-01  |3597    |3597      |0            |true    |
+|order_lines|2025-05-01  |3920    |3920      |0            |true    |
+|order_lines|2025-06-01  |3735    |3735      |0            |true    |
+|order_lines|2025-07-01  |3668    |3668      |0            |true    |
+|order_lines|2025-08-01  |3984    |3984      |0            |true    |
+|order_lines|2025-09-01  |3937    |3937      |0            |true    |
+|order_lines|2025-10-01  |4195    |4195      |0            |true    |
+|order_lines|2025-11-01  |8592    |4296      |4296         |true    |
+|order_lines|2025-12-01  |6523    |6523      |0            |true    |
+|order_lines|2026-01-01  |4198    |4198      |0            |true    |
+|order_lines|2026-02-01  |4287    |4287      |0            |true    |
+|order_lines|2026-03-01  |4520    |4520      |0            |true    |
+|order_lines|2026-04-01  |4809    |4809      |0            |true    |
+|order_lines|2026-05-01  |4931    |4931      |0            |true    |
+|order_lines|2026-06-01  |4829    |4829      |0            |true    |
+|order_lines|2026-07-01  |5073    |5073      |0            |true    |
+|order_lines|2026-08-01  |5283    |5283      |0            |true    |
+|order_lines|2026-09-01  |5233    |5233      |0            |true    |
++-----------+------------+--------+----------+-------------+--------+
+
+  row counts                 27.2 s
+  full rebuild              273.3 s

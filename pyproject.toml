@@ -1,0 +1,90 @@
+# settings for the code checkers. the code itself runs inside the lab container
+# (python 3.13, spark 4.1), so every checker judges it as python 3.13.
+
+[project]
+name = "kloudkart-history"
+version = "1.0.0"
+description = "two years of kloud kart history, cleaned into iceberg tables with spark"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["work/jobs", "work"]
+# provided by the course and kept exactly as given
+extend-exclude = ["generate_history.py", "analyst_promo_report.py", "resources Module 05"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # clashes with the ruff formatter
+    "D203",    # clashes with d211
+    "D213",    # clashes with d212
+    "D400",    # docstrings are plain lower-case sentences by house rule
+    "D415",    # same as d400
+    "D403",    # docstrings start in lower case by house rule
+    "TD002",   # no todo markers are used
+    "TD003",   # no todo markers are used
+    "T201",    # jobs print progress on purpose
+    "CPY001",  # a lab project carries no copyright header
+    "N812",    # "functions as F" is the standard pyspark import
+]
+
+[tool.ruff.lint.flake8-import-conventions.extend-aliases]
+"pyspark.sql.functions" = "F"
+
+[tool.ruff.lint.per-file-ignores]
+# test data copies the exports, whose times carry no timezone (dtz001)
+"work/tests/**" = ["S101", "PLR2004", "INP001", "DTZ001"]
+"work/jobs/*.py" = ["INP001"]
+"work/baseline/*.py" = ["INP001", "S608"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pylint.main]
+py-version = "3.13"
+source-roots = ["work/jobs"]
+ignore-paths = ["^generate_history.py$", "^analyst_promo_report.py$", "^resources Module 05/.*$"]
+fail-under = 10.0
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.design]
+max-args = 5
+max-positional-arguments = 5
+max-locals = 15
+max-branches = 10
+max-statements = 40
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "work/jobs"
+explicit_package_bases = true
+# every script runs inside the linux containers, so check against linux
+platform = "linux"
+exclude = ["generate_history\\.py$", "analyst_promo_report\\.py$", "resources Module 05/"]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "duckdb"]
+ignore_missing_imports = true
+
+[tool.bandit]
+exclude_dirs = ["work/tests", "resources Module 05", ".venv"]
+
+# pytest checks results with assert, so allow it in the test files only
+[tool.bandit.assert_used]
+skips = ["*/test_*.py", "*/conftest.py"]
+
+[tool.vulture]
+paths = ["work"]
+min_confidence = 80
+
+[tool.pytest.ini_options]
+testpaths = ["work/tests"]
+pythonpath = ["work/jobs"]

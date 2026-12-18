@@ -15,3 +15,10 @@ work/baseline_report.csv
 spark-warehouse/
 metastore_db/
 .ipynb_checkpoints/
+
+# libraries installed for the laptop container, and run logs
+work/.pylib/
+work/logs/*.csv
+
+# personal editor settings
+.vscode/

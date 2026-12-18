@@ -1,0 +1,273 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 12:54:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 12:54:31 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 12:54:31 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 12:54:31 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 12:54:31 INFO ResourceUtils: ==============================================================
+26/12/17 12:54:31 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 12:54:31 INFO ResourceUtils: ==============================================================
+26/12/17 12:54:31 INFO SparkContext: Submitted application: explore_data
+26/12/17 12:54:31 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 12:54:31 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 12:54:31 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 12:54:31 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 12:54:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 12:54:32 INFO Utils: Successfully started service 'sparkDriver' on port 44971.
+26/12/17 12:54:32 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 12:54:32 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 12:54:32 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 12:54:32 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 12:54:32 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 12:54:32 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-dd0512bb-8c87-487d-ac55-6fc767607840
+26/12/17 12:54:32 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 12:54:32 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 12:54:33 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 12:54:33 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://56a3eaf67407:44971/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797512071530
+26/12/17 12:54:33 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 12:54:33 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 12:54:33 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 12:54:33 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 12:54:33 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 12:54:33 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 12:54:33 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 12:54:33 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 12:54:33 INFO Executor: Starting executor ID driver on host 56a3eaf67407
+26/12/17 12:54:33 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 12:54:33 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 12:54:33 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 12:54:33 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@64966403 for default.
+26/12/17 12:54:33 INFO Executor: Fetching spark://56a3eaf67407:44971/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797512071530
+26/12/17 12:54:33 INFO TransportClientFactory: Successfully created connection to 56a3eaf67407/172.18.0.2:44971 after 64 ms (0 ms spent in bootstraps)
+26/12/17 12:54:33 INFO Utils: Fetching spark://56a3eaf67407:44971/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-dc2c9fda-11f4-4826-bc56-756a4a4da25b/userFiles-21c32f80-f2d2-40f6-bb1b-77718bb11167/fetchFileTemp4878460707483885987.tmp
+26/12/17 12:54:34 INFO Executor: Adding file:/tmp/spark-dc2c9fda-11f4-4826-bc56-756a4a4da25b/userFiles-21c32f80-f2d2-40f6-bb1b-77718bb11167/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 12:54:34 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37747.
+26/12/17 12:54:34 INFO NettyBlockTransferService: Server created on 56a3eaf67407:37747
+26/12/17 12:54:34 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 12:54:34 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 56a3eaf67407, 37747, None)
+26/12/17 12:54:34 INFO BlockManagerMasterEndpoint: Registering block manager 56a3eaf67407:37747 with 2.2 GiB RAM, BlockManagerId(driver, 56a3eaf67407, 37747, None)
+26/12/17 12:54:34 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 56a3eaf67407, 37747, None)
+26/12/17 12:54:34 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 56a3eaf67407, 37747, None)
+26/12/17 12:54:34 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797512073391/events_1_local-1797512073391.zstd
+
+1. event type names written by each storefront.
++-----------+--------+----------+
+|event_type |count   |storefront|
++-----------+--------+----------+
+|add_to_cart|7415279 |new       |
+|purchase   |3437401 |new       |
+|search     |4541088 |new       |
+|view       |54353439|new       |
+|wishlist   |2837937 |new       |
+|cart_add   |3610649 |old       |
+|page_view  |26462803|old       |
+|purchase   |1672489 |old       |
+|search     |2210237 |old       |
+|wishlist   |1382066 |old       |
++-----------+--------+----------+
+
+
+2. typical new price divided by typical old price for the same product (100 = pesewas).
++-------------+
+|typical_ratio|
++-------------+
+|100.0        |
++-------------+
+
+
+3. how each storefront writes a shopper who is not logged in.
++--------+--------+--------+--------+
+|old_null|old_zero|new_null|new_zero|
++--------+--------+--------+--------+
+|11048623|0       |0       |22725749|
++--------+--------+--------+--------+
+
+
+4. top hours of the day per storefront; the same peak means no hidden timezone shift.
++---------------+----------------+
+|source_platform|top_4_hours     |
++---------------+----------------+
+|old            |[20, 19, 21, 18]|
+|new            |[20, 19, 21, 18]|
++---------------+----------------+
+
+
+5. days between an event and the new-storefront folder it was filed in.
++---------+--------+
+|days_late|count   |
++---------+--------+
+|0        |62906408|
+|1        |7927800 |
+|2        |1054617 |
+|3        |267077  |
+|4        |145217  |
+|5        |142290  |
+|6        |141611  |
+|7        |124     |
++---------+--------+
+
+
+6. old-storefront events filed in the folder of a later month.
++---------------------+--------+
+|in_later_month_folder|count   |
++---------------------+--------+
+|false                |35180183|
+|true                 |158061  |
++---------------------+--------+
+
+
+7. how many files each new-storefront day folder holds (many tiny files = slow reads).
++-----+-------+----------------+----------------+
+|files|folders|min(ingest_date)|max(ingest_date)|
++-----+-------+----------------+----------------+
+|2    |1      |2026-02-16      |2026-02-16      |
+|1    |354    |2025-10-14      |2026-10-03      |
+|96   |92     |2025-07-14      |2025-10-13      |
+|11   |1      |2025-07-13      |2025-07-13      |
++-----+-------+----------------+----------------+
+
+
+8. event ids that arrived more than once, by the file each copy came from.
++------------------------------------------------+------+
+|file                                            |count |
++------------------------------------------------+------+
+|ingest_date=2026-02-09/part-00000.parquet       |10    |
+|ingest_date=2026-02-10/part-00000.parquet       |123860|
+|ingest_date=2026-02-11/part-00000.parquet       |139641|
+|ingest_date=2026-02-12/part-00000.parquet       |143832|
+|ingest_date=2026-02-13/part-00000.parquet       |18996 |
+|ingest_date=2026-02-14/part-00000.parquet       |2622  |
+|ingest_date=2026-02-15/part-00000.parquet       |534   |
+|ingest_date=2026-02-16/part-00001-resend.parquet|429495|
++------------------------------------------------+------+
+
+
+9. order lines exported more than once, and the status each export gave them.
++-----------+---------+------+
+|export_date|status   |count |
++-----------+---------+------+
+|2025-12-02 |cancelled|11461 |
+|2025-12-02 |delivered|171811|
+|2025-12-02 |pending  |31012 |
+|2025-12-02 |returned |6527  |
+|2026-01-05 |cancelled|13212 |
+|2026-01-05 |delivered|199934|
+|2026-01-05 |returned |7665  |
++-----------+---------+------+
+
+
+10. seconds from the purchase event to the recorded order time, per channel and period.
++--------+---------------+-------+--------------+-------------------+-------------------+
+|channel |over_30_minutes|lines  |median_seconds|first              |last               |
++--------+---------------+-------+--------------+-------------------+-------------------+
+|app     |false          |913513 |20.0          |2024-10-01 00:11:00|2026-09-30 23:57:44|
+|app     |true           |1369287|3620.0        |2025-03-01 01:02:25|2026-05-01 00:58:50|
+|web     |false          |2494158|20.0          |2024-10-01 00:07:38|2026-09-30 23:59:23|
+|whatsapp|false          |533332 |20.0          |2024-10-01 00:01:57|2026-09-30 23:59:42|
++--------+---------------+-------+--------------+-------------------+-------------------+
+
+
+11. order status by how many days before the export the order was made.
++-----------------------+---------+-------+
+|made                   |status   |count  |
++-----------------------+---------+-------+
+|made in the last 7 days|cancelled|24556  |
+|made in the last 7 days|delivered|369007 |
+|made in the last 7 days|pending  |585104 |
+|made in the last 7 days|returned |14275  |
+|older                  |cancelled|259247 |
+|older                  |delivered|3907412|
+|older                  |returned |150689 |
++-----------------------+---------+-------+
+
+
+12. finance's rows: repeated, pointing at missing lines, and by reason.
++-----------------------------------------+--------+-----------+----+
+|reason                                   |repeated|line_exists|rows|
++-----------------------------------------+--------+-----------+----+
+|promo discount not recorded on app orders|false   |true       |1882|
+|customer complaint refund                |false   |false      |5   |
+|promo discount not recorded on app orders|true    |true       |4   |
++-----------------------------------------+--------+-----------+----+
+
+
+13. zero-price free gifts and very large quantities (a reseller).
++---------------+----------------+----------+--------------+
+|free_gift_lines|zero_price_lines|bulk_lines|bulk_customers|
++---------------+----------------+----------+--------------+
+|11637          |11637           |37063     |1             |
++---------------+----------------+----------+--------------+
+
+
+14. days in the history with no events at all.
++---+
+|day|
++---+
++---+
+
+
+15. share of events for the most viewed products (one far ahead means uneven work).
++----------+--------+---------+
+|product_id|count   |share_pct|
++----------+--------+---------+
+|10846     |14550215|14.38    |
+|10043     |11689872|11.55    |
+|10271     |4685050 |4.63     |
++----------+--------+---------+
+
+
+16. promotion start minutes and lengths in hours.
++------------+-----+-----+
+|start_minute|hours|count|
++------------+-----+-----+
+|0           |24.0 |2    |
+|0           |2.0  |72   |
++------------+-----+-----+
+
+
+17. how each order system writes a customer id: a number before the switch, text after.
++------+--------+--------+------------+
+|system|lowest  |highest |other_shapes|
++------+--------+--------+------------+
+|new   |C0000001|C0300000|0           |
+|old   |1       |99999   |0           |
++------+--------+--------+------------+
+
+
+18. searches carry no product and no price, by design; other events always have a product.
++---------+---------+----------+--------+
+|is_search|events   |no_product|no_price|
++---------+---------+----------+--------+
+|false    |101172063|0         |0       |
+|true     |6751325  |6751325   |6751325 |
++---------+---------+----------+--------+
+
+
+19. products launched part way through, and any event seen before its product launched.
++--------------+--------------------+
+|launched_later|events_before_launch|
++--------------+--------------------+
+|148           |32                  |
++--------------+--------------------+
+
+
+20. order lines per city before and after the switch (a steady share means a real market).
++----------+------+-------+
+|city      |old   |new    |
++----------+------+-------+
+|Accra     |609812|1424354|
+|Kumasi    |265275|619542 |
+|Tema      |159944|369913 |
+|Takoradi  |111201|256305 |
+|Tamale    |92371 |215553 |
+|Lagos     |79586 |186359 |
+|Cape Coast|77112 |180519 |
+|Ho        |73130 |171704 |
+|Sunyani   |63623 |146527 |
+|Koforidua |62718 |144742 |
++----------+------+-------+
+
+
+real	16m50.157s
+user	48m42.215s
+sys	9m8.959s

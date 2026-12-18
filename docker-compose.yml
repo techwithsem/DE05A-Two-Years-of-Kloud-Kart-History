@@ -1,6 +1,6 @@
 # Kloud Kart history lab: one ordinary machine, no cloud.
 #
-#   cp .env.example .env          # then set JUPYTER_TOKEN to your own value
+#   cp "resources Module 05/resources Module 05A/.env.example" .env   # then set JUPYTER_TOKEN to your own value
 #   docker compose up -d          # Jupyter + Spark (local mode) + Iceberg jar
 #   docker compose logs spark     # prints the Jupyter URL
 #
@@ -71,8 +71,8 @@ services:
       - kk-data:/home/jovyan/data
       - kk-lake:/home/jovyan/lake
       - iceberg-jars:/opt/iceberg:ro
-      - ./spark-defaults.conf:/usr/local/spark/conf/spark-defaults.conf:ro
-      - ./generate_history.py:/home/jovyan/tools/generate_history.py:ro
+      - "./resources Module 05/resources Module 05A/spark-defaults.conf:/usr/local/spark/conf/spark-defaults.conf:ro"
+      - "./resources Module 05/resources Module 05A/generate_history.py:/home/jovyan/tools/generate_history.py:ro"
     cpus: 4
     mem_limit: 6g
     memswap_limit: 6g
@@ -87,7 +87,7 @@ services:
     volumes:
       - ${WORK_DIR:-./work}:/home/jovyan/work
       - kk-data:/home/jovyan/data:ro
-      - ./analyst_promo_report.py:/home/jovyan/baseline/analyst_promo_report.py:ro
+      - "./resources Module 05/resources Module 05A/analyst_promo_report.py:/home/jovyan/baseline/analyst_promo_report.py:ro"
     entrypoint: ["python"]
     command: ["/home/jovyan/baseline/analyst_promo_report.py",
               "--data", "/home/jovyan/data/${BASELINE_DATASET:-history}", "--out", "/home/jovyan/work/baseline_report.csv"]

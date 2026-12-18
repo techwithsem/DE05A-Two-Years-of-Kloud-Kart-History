@@ -1,0 +1,61 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 13:14:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 13:14:52 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 13:14:52 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 13:14:52 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 13:14:52 INFO ResourceUtils: ==============================================================
+26/12/17 13:14:52 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 13:14:52 INFO ResourceUtils: ==============================================================
+26/12/17 13:14:52 INFO SparkContext: Submitted application: layout_tests
+26/12/17 13:14:52 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 13:14:52 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 13:14:52 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 13:14:52 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 13:14:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 13:14:52 INFO Utils: Successfully started service 'sparkDriver' on port 44407.
+26/12/17 13:14:52 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 13:14:52 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 13:14:52 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 13:14:52 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 13:14:52 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 13:14:52 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f9c7417f-55fb-4960-9658-a5d0b8a37ee3
+26/12/17 13:14:52 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 13:14:52 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 13:14:53 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 13:14:53 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://56a3eaf67407:44407/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797513291972
+26/12/17 13:14:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 13:14:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 13:14:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 13:14:53 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 13:14:53 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 13:14:53 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 13:14:53 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 13:14:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 13:14:53 INFO Executor: Starting executor ID driver on host 56a3eaf67407
+26/12/17 13:14:53 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 13:14:53 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 13:14:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 13:14:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2b2cc676 for default.
+26/12/17 13:14:53 INFO Executor: Fetching spark://56a3eaf67407:44407/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797513291972
+26/12/17 13:14:53 INFO TransportClientFactory: Successfully created connection to 56a3eaf67407/172.18.0.2:44407 after 46 ms (0 ms spent in bootstraps)
+26/12/17 13:14:53 INFO Utils: Fetching spark://56a3eaf67407:44407/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-aebf7c47-6611-4597-8013-3567bcbdc83a/userFiles-bdff91ec-38c0-451b-a910-4dfd8ce68acc/fetchFileTemp17157064531366861638.tmp
+26/12/17 13:14:54 INFO Executor: Adding file:/tmp/spark-aebf7c47-6611-4597-8013-3567bcbdc83a/userFiles-bdff91ec-38c0-451b-a910-4dfd8ce68acc/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 13:14:54 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38467.
+26/12/17 13:14:54 INFO NettyBlockTransferService: Server created on 56a3eaf67407:38467
+26/12/17 13:14:54 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 13:14:54 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 56a3eaf67407, 38467, None)
+26/12/17 13:14:54 INFO BlockManagerMasterEndpoint: Registering block manager 56a3eaf67407:38467 with 2.2 GiB RAM, BlockManagerId(driver, 56a3eaf67407, 38467, None)
+26/12/17 13:14:54 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 56a3eaf67407, 38467, None)
+26/12/17 13:14:54 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 56a3eaf67407, 38467, None)
+26/12/17 13:14:54 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797513293233/events_1_local-1797513293233.zstd
+many_small_files       400 files      1.1 mb average | write  133.6 s | question   6.6 s | {'number of skipped delete files': '0', 'number of skipped data files': '0', 'number of file splits read': '400', 'number of equality delete files': '0', 'total data file size (bytes)': '439495608', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '400'}
+zstd_large_files         2 files    213.1 mb average | write   90.7 s | question   4.0 s | {'number of skipped delete files': '0', 'number of skipped data files': '0', 'number of file splits read': '4', 'number of equality delete files': '0', 'total data file size (bytes)': '426158622', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '2'}
+snappy_large_files       2 files    296.1 mb average | write   93.5 s | question   4.1 s | {'number of skipped delete files': '0', 'number of skipped data files': '0', 'number of file splits read': '6', 'number of equality delete files': '0', 'total data file size (bytes)': '592139457', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '2'}
+gzip_large_files         2 files    202.4 mb average | write  125.6 s | question   4.4 s | {'number of skipped delete files': '0', 'number of skipped data files': '0', 'number of file splits read': '4', 'number of equality delete files': '0', 'total data file size (bytes)': '404753322', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '2'}
+zstd_by_month            5 files     82.7 mb average | write  121.2 s | question   2.9 s | {'number of skipped delete files': '0', 'number of skipped data files': '1', 'number of file splits read': '4', 'number of equality delete files': '0', 'total data file size (bytes)': '320547276', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '4'}
+zstd_by_day            121 files      2.9 mb average | write  180.0 s | question   4.8 s | {'number of skipped delete files': '0', 'number of skipped data files': '30', 'number of file splits read': '91', 'number of equality delete files': '0', 'total data file size (bytes)': '263044770', 'number of indexed delete files': '0', 'number of positional delete files': '0', 'number of result delete files': '0', 'total delete file size (bytes)': '0', 'number of result data files': '91'}
+
+real	13m56.146s
+user	39m35.159s
+sys	2m37.823s

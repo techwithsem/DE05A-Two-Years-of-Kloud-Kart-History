@@ -1,0 +1,200 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 10:27:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 10:27:30 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 10:27:30 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 10:27:30 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 10:27:30 INFO ResourceUtils: ==============================================================
+26/12/17 10:27:30 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 10:27:30 INFO ResourceUtils: ==============================================================
+26/12/17 10:27:30 INFO SparkContext: Submitted application: build_history
+26/12/17 10:27:30 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 10:27:30 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 10:27:30 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 10:27:30 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 10:27:30 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 10:27:31 INFO Utils: Successfully started service 'sparkDriver' on port 33831.
+26/12/17 10:27:31 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 10:27:31 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 10:27:31 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 10:27:31 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 10:27:31 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 10:27:31 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-74aa6fdf-49e4-4d2a-b0db-ae3a02eae02b
+26/12/17 10:27:31 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 10:27:31 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 10:27:31 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 10:27:32 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://56a3eaf67407:33831/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797503250720
+26/12/17 10:27:32 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 10:27:32 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 10:27:32 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 10:27:32 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 10:27:32 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 10:27:32 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 10:27:32 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 10:27:32 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 10:27:32 INFO Executor: Starting executor ID driver on host 56a3eaf67407
+26/12/17 10:27:32 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 10:27:32 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 10:27:32 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 10:27:32 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@60934171 for default.
+26/12/17 10:27:32 INFO Executor: Fetching spark://56a3eaf67407:33831/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797503250720
+26/12/17 10:27:33 INFO TransportClientFactory: Successfully created connection to 56a3eaf67407/172.18.0.2:33831 after 148 ms (0 ms spent in bootstraps)
+26/12/17 10:27:33 INFO Utils: Fetching spark://56a3eaf67407:33831/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-af971a38-8393-4232-a101-1ded961e65cb/userFiles-9d0ef822-d3b1-4463-bfce-9333a09173f1/fetchFileTemp22226487186957087.tmp
+26/12/17 10:27:34 INFO Executor: Adding file:/tmp/spark-af971a38-8393-4232-a101-1ded961e65cb/userFiles-9d0ef822-d3b1-4463-bfce-9333a09173f1/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 10:27:34 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43179.
+26/12/17 10:27:34 INFO NettyBlockTransferService: Server created on 56a3eaf67407:43179
+26/12/17 10:27:34 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 10:27:34 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 56a3eaf67407, 43179, None)
+26/12/17 10:27:34 INFO BlockManagerMasterEndpoint: Registering block manager 56a3eaf67407:43179 with 2.2 GiB RAM, BlockManagerId(driver, 56a3eaf67407, 43179, None)
+26/12/17 10:27:34 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 56a3eaf67407, 43179, None)
+26/12/17 10:27:34 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 56a3eaf67407, 43179, None)
+26/12/17 10:27:34 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797503252500/events_1_local-1797503252500.zstd
+run 9baccef2066e: all months from /home/jovyan/data/history
+  check exports              11.6 s
+  reference tables           13.5 s
+  events 2024-09             13.7 s
+  events 2024-10             99.2 s
+  events 2024-11             80.5 s
+  events 2024-12            106.5 s
+  events 2025-01             75.2 s
+  events 2025-02             69.8 s
+ERROR:root:Exception while sending command.
+Traceback (most recent call last):
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py", line 535, in send_command
+    answer = smart_decode(self.stream.readline()[:-1])
+                          ~~~~~~~~~~~~~~~~~~~~^^
+RuntimeError: reentrant call inside <_io.BufferedReader name=3>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1038, in send_command
+    response = connection.send_command(command)
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py", line 566, in send_command
+    raise Py4JNetworkError(
+        "Error while sending or receiving", e, proto.ERROR_ON_RECEIVE)
+py4j.protocol.Py4JNetworkError: Error while sending or receiving
+ERROR:root:Exception while sending command.
+Traceback (most recent call last):
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py", line 535, in send_command
+    answer = smart_decode(self.stream.readline()[:-1])
+                          ~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/conda/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/spark/python/lib/pyspark.zip/pyspark/core/context.py", line 408, in signal_handler
+    self.cancelAllJobs()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/spark/python/lib/pyspark.zip/pyspark/core/context.py", line 2506, in cancelAllJobs
+    self._jsc.sc().cancelAllJobs()
+    ~~~~~~~~~~~~^^
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1362, in __call__
+    return_value = get_return_value(
+        answer, self.gateway_client, self.target_id, self.name)
+  File "/usr/local/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 263, in deco
+    return f(*a, **kw)
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/protocol.py", line 335, in get_return_value
+    raise Py4JError(
+        "An error occurred while calling {0}{1}{2}".
+        format(target_id, ".", name))
+py4j.protocol.Py4JError: An error occurred while calling o41.sc
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1038, in send_command
+    response = connection.send_command(command)
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/clientserver.py", line 566, in send_command
+    raise Py4JNetworkError(
+        "Error while sending or receiving", e, proto.ERROR_ON_RECEIVE)
+py4j.protocol.Py4JNetworkError: Error while sending or receiving
+Traceback (most recent call last):
+  File "/home/jovyan/work/jobs/build_history.py", line 19, in <module>
+    main()
+    ~~~~^^
+  File "/home/jovyan/work/jobs/build_history.py", line 14, in main
+    run_all(Run(spark, DataPaths(args.data)))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/work/jobs/kloudkart/pipeline.py", line 85, in run_all
+    load_events(replace(run, month=month))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/work/jobs/kloudkart/pipeline.py", line 121, in load_events
+    _replace(run, clean, EVENTS, run.rows_in_scope("event_ts"), [partitioning.months("event_ts")])
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/work/jobs/kloudkart/pipeline.py", line 204, in _replace
+    tables.replace_rows(df, table, which, run.run_id)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jovyan/work/jobs/kloudkart/tables.py", line 44, in replace_rows
+    aligned.writeTo(table).option("snapshot-property.run-id", run_id).overwrite(which)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/spark/python/lib/pyspark.zip/pyspark/sql/readwriter.py", line 2501, in overwrite
+    self._jwriter.overwrite(condition)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1362, in __call__
+    return_value = get_return_value(
+        answer, self.gateway_client, self.target_id, self.name)
+  File "/usr/local/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 263, in deco
+    return f(*a, **kw)
+  File "/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip/py4j/protocol.py", line 335, in get_return_value
+    raise Py4JError(
+        "An error occurred while calling {0}{1}{2}".
+        format(target_id, ".", name))
+py4j.protocol.Py4JError: An error occurred while calling o2652.overwrite
+26/12/17 10:35:37 WARN BlockManager: Putting block rdd_292_3 failed due to exception java.lang.NullPointerException: Cannot invoke "org.apache.spark.rpc.RpcEndpointRef.askSync(Object, scala.reflect.ClassTag)" because the return value of "org.apache.spark.storage.BlockManagerMaster.driverEndpoint()" is null.
+26/12/17 10:35:37 WARN BlockManager: Block rdd_292_3 was not removed normally.
+26/12/17 10:35:38 WARN BlockManager: Putting block rdd_292_0 failed due to exception java.lang.NullPointerException: Cannot invoke "org.apache.spark.rpc.RpcEndpointRef.askSync(Object, scala.reflect.ClassTag)" because the return value of "org.apache.spark.storage.BlockManagerMaster.driverEndpoint()" is null.
+26/12/17 10:35:38 WARN BlockManager: Block rdd_292_0 was not removed normally.
+26/12/17 10:35:38 ERROR Executor: Exception in task 3.0 in stage 94.0 (TID 297): Block rdd_292_3 does not exist
+26/12/17 10:35:38 ERROR TaskContextImpl: Error in TaskCompletionListener
+org.apache.spark.SparkException: Block broadcast_118 does not exist
+	at org.apache.spark.errors.SparkCoreErrors$.blockDoesNotExistError(SparkCoreErrors.scala:309)
+	at org.apache.spark.storage.BlockInfoManager.blockInfo(BlockInfoManager.scala:268)
+	at org.apache.spark.storage.BlockInfoManager.unlock(BlockInfoManager.scala:389)
+	at org.apache.spark.storage.BlockManager.releaseLock(BlockManager.scala:1349)
+	at org.apache.spark.broadcast.TorrentBroadcast.$anonfun$releaseBlockManagerLock$1(TorrentBroadcast.scala:323)
+	at org.apache.spark.broadcast.TorrentBroadcast.$anonfun$releaseBlockManagerLock$1$adapted(TorrentBroadcast.scala:323)
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:146)
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:208)
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:146)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:191)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/17 10:35:38 ERROR TaskContextImpl: Error in TaskCompletionListener
+org.apache.spark.SparkException: Block broadcast_120 does not exist
+	at org.apache.spark.errors.SparkCoreErrors$.blockDoesNotExistError(SparkCoreErrors.scala:309)
+	at org.apache.spark.storage.BlockInfoManager.blockInfo(BlockInfoManager.scala:268)
+	at org.apache.spark.storage.BlockInfoManager.unlock(BlockInfoManager.scala:389)
+	at org.apache.spark.storage.BlockManager.releaseLock(BlockManager.scala:1349)
+	at org.apache.spark.broadcast.TorrentBroadcast.$anonfun$releaseBlockManagerLock$1(TorrentBroadcast.scala:323)
+	at org.apache.spark.broadcast.TorrentBroadcast.$anonfun$releaseBlockManagerLock$1$adapted(TorrentBroadcast.scala:323)
+	at org.apache.spark.TaskContext$$anon$1.onTaskCompletion(TaskContext.scala:146)
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.$anonfun$invokeTaskCompletionListeners$1$adapted(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.invokeListeners(TaskContextImpl.scala:208)
+	at org.apache.spark.TaskContextImpl.invokeTaskCompletionListeners(TaskContextImpl.scala:153)
+	at org.apache.spark.TaskContextImpl.markTaskCompleted(TaskContextImpl.scala:146)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:191)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+26/12/17 10:35:38 ERROR Executor: Exception in task 0.0 in stage 94.0 (TID 294): Block rdd_292_0 does not exist
+
+real	8m17.157s
+user	18m30.082s
+sys	1m27.730s

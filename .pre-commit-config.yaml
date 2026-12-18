@@ -1,0 +1,48 @@
+# every checker runs from the local .venv, so nothing extra is downloaded.
+# run them all by hand with: .venv\Scripts\pre-commit.exe run --all-files
+exclude: ^(generate_history\.py|analyst_promo_report\.py|resources Module 05/.*)$
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: .venv/Scripts/python.exe -m ruff format --check
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: .venv/Scripts/python.exe -m ruff check
+        language: system
+        types: [python]
+      - id: pylint
+        name: pylint (must score 10/10)
+        entry: .venv/Scripts/python.exe -m pylint
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy strict
+        entry: .venv/Scripts/python.exe -m mypy
+        language: system
+        types: [python]
+      - id: bandit
+        name: bandit security scan
+        entry: .venv/Scripts/python.exe -m bandit -q -c pyproject.toml
+        language: system
+        types: [python]
+      - id: vulture
+        name: vulture dead code
+        entry: .venv/Scripts/python.exe -m vulture
+        language: system
+        types: [python]
+      - id: xenon
+        name: xenon complexity (every function grade b or better)
+        entry: .venv/Scripts/python.exe -m xenon --max-absolute B --max-modules A --max-average A work
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: detect-secrets
+        name: detect secrets
+        entry: .venv/Scripts/python.exe -m detect_secrets.pre_commit_hook
+        language: system
+        exclude: ^\.env\.example$

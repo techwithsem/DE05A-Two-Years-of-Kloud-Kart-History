@@ -1,0 +1,131 @@
+{
+  "app_id": "local-1797510205305",
+  "app_name": "build_history",
+  "run_seconds": 1304.1,
+  "stages": 335,
+  "shuffle_write_mb": 1508.4,
+  "shuffle_read_mb": 1508.4,
+  "spill_mb": 0.0,
+  "slowest_stages": [
+    {
+      "stage": 435,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 62.5,
+      "tasks": 13,
+      "input_mb": 0.1,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.4,
+      "task_median_s": 0.7,
+      "task_max_s": 1.1
+    },
+    {
+      "stage": 434,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 60.2,
+      "tasks": 2400,
+      "input_mb": 22.7,
+      "shuffle_write_mb": 0.2,
+      "spill_mb": 0.0,
+      "task_min_s": 0.0,
+      "task_median_s": 0.0,
+      "task_max_s": 1.2
+    },
+    {
+      "stage": 376,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 56.1,
+      "tasks": 8,
+      "input_mb": 1.8,
+      "shuffle_write_mb": 93.0,
+      "spill_mb": 0.0,
+      "task_min_s": 4.0,
+      "task_median_s": 7.6,
+      "task_max_s": 9.1
+    },
+    {
+      "stage": 377,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 50.5,
+      "tasks": 75,
+      "input_mb": 1.9,
+      "shuffle_write_mb": 3.1,
+      "spill_mb": 0.0,
+      "task_min_s": 0.9,
+      "task_median_s": 2.2,
+      "task_max_s": 3.9
+    },
+    {
+      "stage": 436,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 42.6,
+      "tasks": 8,
+      "input_mb": 0.2,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.2,
+      "task_median_s": 0.6,
+      "task_max_s": 0.8
+    },
+    {
+      "stage": 319,
+      "name": "$anonfun$withThreadLocalCaptured$2 at Completabl",
+      "seconds": 26.7,
+      "tasks": 2400,
+      "input_mb": 22.7,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.0,
+      "task_median_s": 0.0,
+      "task_max_s": 1.2
+    },
+    {
+      "stage": 214,
+      "name": "overwrite at <unknown>:0",
+      "seconds": 22.5,
+      "tasks": 21,
+      "input_mb": 545.5,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.0,
+      "task_median_s": 2.8,
+      "task_max_s": 12.0
+    },
+    {
+      "stage": 120,
+      "name": "overwrite at <unknown>:0",
+      "seconds": 21.6,
+      "tasks": 16,
+      "input_mb": 32.2,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 2.3,
+      "task_median_s": 4.8,
+      "task_max_s": 21.6
+    },
+    {
+      "stage": 121,
+      "name": "overwrite at <unknown>:0",
+      "seconds": 21.6,
+      "tasks": 16,
+      "input_mb": 428.6,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.0,
+      "task_median_s": 0.0,
+      "task_max_s": 1.7
+    },
+    {
+      "stage": 104,
+      "name": "overwrite at <unknown>:0",
+      "seconds": 21.3,
+      "tasks": 15,
+      "input_mb": 425.7,
+      "shuffle_write_mb": 0.0,
+      "spill_mb": 0.0,
+      "task_min_s": 0.0,
+      "task_median_s": 0.0,
+      "task_max_s": 20.6
+    }
+  ]
+}

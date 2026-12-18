@@ -1,0 +1,4 @@
+# the code runs inside a linux container, so keep linux line endings everywhere
+* text=auto eol=lf
+*.png binary
+*.jpg binary

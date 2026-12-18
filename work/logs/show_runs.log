@@ -1,0 +1,122 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 12:53:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 12:53:42 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 12:53:42 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 12:53:42 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 12:53:42 INFO ResourceUtils: ==============================================================
+26/12/17 12:53:42 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 12:53:42 INFO ResourceUtils: ==============================================================
+26/12/17 12:53:42 INFO SparkContext: Submitted application: show_runs
+26/12/17 12:53:42 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 12:53:42 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 12:53:42 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 12:53:42 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 12:53:42 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 12:53:42 INFO Utils: Successfully started service 'sparkDriver' on port 46057.
+26/12/17 12:53:42 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 12:53:42 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 12:53:42 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 12:53:42 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 12:53:42 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 12:53:42 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-65ba97ab-bc22-4a1f-a6e3-774c7d1211a0
+26/12/17 12:53:43 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 12:53:43 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 12:53:43 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 12:53:43 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://56a3eaf67407:46057/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797512021943
+26/12/17 12:53:43 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 12:53:43 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 12:53:43 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 12:53:43 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 12:53:43 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 12:53:43 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 12:53:43 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 12:53:43 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 12:53:44 INFO Executor: Starting executor ID driver on host 56a3eaf67407
+26/12/17 12:53:44 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/17 12:53:44 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 12:53:44 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 12:53:44 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@64966403 for default.
+26/12/17 12:53:44 INFO Executor: Fetching spark://56a3eaf67407:46057/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797512021943
+26/12/17 12:53:44 INFO TransportClientFactory: Successfully created connection to 56a3eaf67407/172.18.0.2:46057 after 77 ms (0 ms spent in bootstraps)
+26/12/17 12:53:44 INFO Utils: Fetching spark://56a3eaf67407:46057/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-83d23e4d-3c62-4345-abe3-2e9c1129aee5/userFiles-f0fd4907-e410-4cf2-ae29-d4cd85434a1f/fetchFileTemp4440454946954878027.tmp
+26/12/17 12:53:44 INFO Executor: Adding file:/tmp/spark-83d23e4d-3c62-4345-abe3-2e9c1129aee5/userFiles-f0fd4907-e410-4cf2-ae29-d4cd85434a1f/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 12:53:44 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43875.
+26/12/17 12:53:44 INFO NettyBlockTransferService: Server created on 56a3eaf67407:43875
+26/12/17 12:53:44 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 12:53:45 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 56a3eaf67407, 43875, None)
+26/12/17 12:53:45 INFO BlockManagerMasterEndpoint: Registering block manager 56a3eaf67407:43875 with 2.2 GiB RAM, BlockManagerId(driver, 56a3eaf67407, 43875, None)
+26/12/17 12:53:45 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 56a3eaf67407, 43875, None)
+26/12/17 12:53:45 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 56a3eaf67407, 43875, None)
+26/12/17 12:53:45 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797512023712/events_1_local-1797512023712.zstd
+lake.kk.events
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:47:40.604|8678650016511998472|overwrite|63e96bd542a4|4670547   |
+|2026-12-17 12:40:09.88 |4641040931145371725|overwrite|35c8244e5722|470       |
+|2026-12-17 12:40:07.387|8800216887065637277|overwrite|35c8244e5722|5429284   |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.order_lines
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:48:34.05 |6505801044580609212|overwrite|NULL        |233853    |
+|2026-12-17 12:47:58.979|8689802958558510070|overwrite|63e96bd542a4|220811    |
+|2026-12-17 12:42:26.203|4467150838165963722|overwrite|NULL        |233853    |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.products
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:46:47.168|1225538014786778233|overwrite|63e96bd542a4|1200      |
+|2026-12-17 12:23:57.242|7101227921606921116|overwrite|35c8244e5722|1200      |
+|2026-12-17 12:23:53.968|2255770791938154476|append   |NULL        |NULL      |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.promotions
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:46:47.928|2643674021189411245|overwrite|63e96bd542a4|74        |
+|2026-12-17 12:23:58.291|9192139111763138971|overwrite|35c8244e5722|74        |
+|2026-12-17 12:23:57.583|7238797207510217465|append   |NULL        |NULL      |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.rejected_rows
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:48:42.677|311938395700771011 |overwrite|63e96bd542a4|7         |
+|2026-12-17 12:48:10.543|3636709809962217068|overwrite|63e96bd542a4|220811    |
+|2026-12-17 12:47:41.759|2502720272219291125|delete   |63e96bd542a4|NULL      |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.hourly_activity
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:48:51.23 |5756093045522928631|overwrite|63e96bd542a4|4320      |
+|2026-12-17 12:43:47.617|7155099638949640944|overwrite|35c8244e5722|104854    |
+|2026-12-17 12:42:33.919|1494676661623604347|append   |NULL        |NULL      |
++-----------------------+-------------------+---------+------------+----------+
+
+lake.kk.promo_performance
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-17 12:48:57.404|402870298563368613 |overwrite|63e96bd542a4|74        |
+|2026-12-17 12:43:51.62 |4178196329438647521|overwrite|35c8244e5722|74        |
+|2026-12-17 12:43:48.713|211611430175263182 |append   |NULL        |NULL      |
++-----------------------+-------------------+---------+------------+----------+
+
+runs that finished (a run missing here stopped part way)
++------------+--------------------------+------------+
+|run_id      |finished_at               |all_balanced|
++------------+--------------------------+------------+
+|63e96bd542a4|2026-12-17 12:49:00.68377 |true        |
+|35c8244e5722|2026-12-17 12:43:58.123176|true        |
++------------+--------------------------+------------+
+

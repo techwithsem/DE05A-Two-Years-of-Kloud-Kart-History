@@ -1,0 +1,15 @@
+# tools for checking the code on the host; the pipeline itself runs in the docker image.
+# install with: python -m pip install -r requirements-dev.txt
+pyspark-client==4.1.4
+pyarrow==26.0.1
+duckdb==2.0.1
+pytest==9.2.0
+ruff==0.17.7
+pylint==4.2.0
+mypy==2.5.0
+bandit==1.9.4
+vulture==2.16
+xenon==0.9.3
+radon==6.0.1
+detect-secrets==1.5.0
+pre_commit==4.7.0

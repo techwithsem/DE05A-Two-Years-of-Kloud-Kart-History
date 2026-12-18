@@ -147,17 +147,35 @@ def options() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default="/home/jovyan/data/history")
     parser.add_argument("--out", default="/home/jovyan/work/logs/duckdb_report.csv")
+    parser.add_argument(
+        "--copies",
+        type=int,
+        default=1,
+        help="load test only: read every export this many times (3 = triple volume)",
+    )
     return parser.parse_args()
 
 
-def register_sources(con: duckdb.DuckDBPyConnection, root: str) -> None:
+def with_copies(
+    relation: duckdb.DuckDBPyRelation, copies: int, id_column: str
+) -> duckdb.DuckDBPyRelation:
+    """the rows once, or for a load test once per copy, each extra copy with new ids."""
+    every = relation
+    for copy in range(2, copies + 1):
+        renamed = relation.project(f"* REPLACE ({id_column} || '~{copy}' AS {id_column})")
+        every = every.union(renamed)
+    return every
+
+
+def register_sources(con: duckdb.DuckDBPyConnection, root: str, copies: int) -> None:
     """name each raw export so the sql steps can use it."""
-    con.read_parquet(f"{root}/clickstream/year=*/month=*/*.parquet").create_view("old_events")
-    con.read_parquet(f"{root}/clickstream/ingest_date=*/*.parquet").create_view("new_events")
+    old = con.read_parquet(f"{root}/clickstream/year=*/month=*/*.parquet")
+    with_copies(old, copies, "event_id").create_view("old_events")
+    new = con.read_parquet(f"{root}/clickstream/ingest_date=*/*.parquet")
+    with_copies(new, copies, "event_id").create_view("new_events")
     # the two order systems typed customer_id differently; read them together by name
-    con.read_parquet(f"{root}/orders/export_date=*/*.parquet", union_by_name=True).create_view(
-        "raw_orders"
-    )
+    orders = con.read_parquet(f"{root}/orders/export_date=*/*.parquet", union_by_name=True)
+    with_copies(orders, copies, "order_id").create_view("raw_orders")
     con.read_parquet(f"{root}/reference/products.parquet").create_view("products")
     con.read_csv(f"{root}/reference/promotions.csv").create_view("promotions")
     con.read_csv(f"{root}/corrections/finance_corrections.csv").create_view("corrections")
@@ -199,7 +217,7 @@ def main() -> None:
             }
         )
         con.execute("SET TimeZone = 'UTC'")
-        register_sources(con, args.data)
+        register_sources(con, args.data, args.copies)
         for step, sql in STEPS.items():
             step_started = time.perf_counter()
             con.execute(sql)

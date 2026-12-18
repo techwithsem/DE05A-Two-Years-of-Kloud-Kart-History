@@ -8,10 +8,10 @@ from kloudkart.settings import DataPaths
 
 def main() -> None:
     """run the full rebuild and print how long each step took."""
-    args = options(__doc__ or "")
+    args = options(__doc__ or "", load_test=True)
     spark = get_spark("build_history")
     with timed("full rebuild"):
-        run_all(Run(spark, DataPaths(args.data)))
+        run_all(Run(spark, DataPaths(args.data, args.copies)))
     spark.stop()
 
 

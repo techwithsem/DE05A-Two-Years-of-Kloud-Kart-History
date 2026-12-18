@@ -1,0 +1,16 @@
+dropped export_date=2026-10-09: 256672 rows, discount_ghs is now string
+14:14:45 run the pipeline as usual (reprocess 2026-09)
+exit code 1
+run 84a6ab3981a6: month 2026-09 from /home/jovyan/data/history
+    compare_columns(file, schemas.parquet_columns(expected), found)
+  File "/home/jovyan/work/jobs/kloudkart/guard.py", line 104, in compare_columns
+    raise ExportChangedError(message)
+kloudkart.guard.ExportChangedError: /home/jovyan/data/history/orders/export_date=2026-10-09/part-00000.parquet: extra column export_date; column discount_ghs is string, expected decimal128(12, 2). stopping so no wrong numbers are written.
+events versions written by this run: run 84a6ab3981a6
+redo: dropped export_date=2026-10-09 again with only discount_ghs changed: 256672 rows, columns 13
+14:15:20 run the pipeline again
+exit code 1
+run d0e228d55510: month 2026-09 from /home/jovyan/data/history
+kloudkart.guard.ExportChangedError: /home/jovyan/data/history/orders/export_date=2026-10-09/part-00000.parquet: column discount_ghs is string, expected decimal128(12, 2). stopping so no wrong numbers are written.
+table versions written by run d0e228d55510: 0
+removed the drill export; folders now: export_date=2026-09-02 export_date=2026-10-02 

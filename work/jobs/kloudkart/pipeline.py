@@ -35,6 +35,11 @@ from kloudkart.settings import (
 FULL_BUILD_TAG = "full_build"
 # most tasks one month of events is split into (4 cores, 4 rounds)
 MONTH_TASKS = 16
+# a full rebuild loads this many months per pass. each pass reads its months' folders
+# plus the late-arrival folders after them, so two months per pass reads those once
+# instead of twice (measured: 18 to 28% faster, docs/runtime_report.md). each extra month
+# per pass keeps another month of rows in memory at once.
+MONTHS_PER_PASS = 2
 
 
 @dataclass(frozen=True)
@@ -57,11 +62,20 @@ class Run:
         same_source = F.col("source") == source
         if self.month is None:
             return same_source
-        return same_source & (F.col("record_month") == self.month.first_day)
+        in_months = (F.col("record_month") >= self.month.first_day) & (
+            F.col("record_month") < self.month.next_first_day
+        )
+        return same_source & in_months
 
     def months(self) -> list[Month]:
-        """the months this run loads events for."""
-        return [self.month] if self.month else sources.event_months(self.paths)
+        """the months this run loads events for, as one pass each."""
+        if self.month:
+            return [self.month]
+        every = sources.event_months(self.paths)
+        return [
+            Month(every[i].first_day, span=len(every[i : i + MONTHS_PER_PASS]))
+            for i in range(0, len(every), MONTHS_PER_PASS)
+        ]
 
 
 @contextmanager
@@ -116,10 +130,12 @@ def load_reference(run: Run) -> None:
 
 
 def load_events(run: Run) -> None:
-    """one month of clean events from both storefronts, and the rejected ones."""
+    """one pass of clean events from both storefronts, and the rejected ones."""
     # the small-file months split into about 1,000 read tasks, and each task would write
-    # its own tiny file; at most 16 keeps all cores busy and a month in a few files
-    in_month = _raw_events(run).filter(run.rows_in_scope("event_ts")).coalesce(MONTH_TASKS)
+    # its own tiny file; at most 16 per month keeps all cores busy and a month in a few files
+    span = run.month.span if run.month else 1
+    in_month = _raw_events(run).filter(run.rows_in_scope("event_ts"))
+    in_month = in_month.coalesce(MONTH_TASKS * span)
     # read the month once and reuse it for the clean rows, the rejects and the copies
     checked = events.with_reason(in_month).persist()
     # the repeated ids are needed for the clean rows and for the rejected copies; count once

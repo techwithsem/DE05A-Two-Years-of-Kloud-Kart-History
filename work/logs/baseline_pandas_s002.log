@@ -1,0 +1,6 @@
+ Container baseline_pandas_s002 Creating 
+ Container baseline_pandas_s002 Created 
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 77s
+wrote 74 promotions to /tmp/report.csv in 80s

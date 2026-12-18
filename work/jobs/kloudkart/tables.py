@@ -20,7 +20,7 @@ TABLE_OVERRIDES = {EVENTS: {"write.distribution-mode": "none"}}
 
 
 def ensure_namespace(spark: SparkSession) -> None:
-    """create the lake.kk namespace the first time."""
+    """create the namespace the first time."""
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {NAMESPACE}")
 
 

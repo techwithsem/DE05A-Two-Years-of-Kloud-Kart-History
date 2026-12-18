@@ -1,0 +1,27 @@
+Kloud Kart history export v2026.09  cohort='cohort_1'  scale=0.1
+  2024-10-01  events so far        8,622  files      1       0s
+  2024-11-01  events so far      330,753  files      3       2s
+  2024-12-01  events so far      681,933  files      5       3s
+  2025-01-01  events so far    1,180,000  files      7       5s
+  2025-02-01  events so far    1,518,465  files      9       6s
+  2025-03-01  events so far    1,849,362  files     11       7s
+  2025-04-01  events so far    2,223,470  files     13       8s
+  2025-05-01  events so far    2,598,964  files     15       9s
+  2025-06-01  events so far    2,995,599  files     17      10s
+  2025-07-01  events so far    3,388,479  files     19      11s
+  2025-08-01  events so far    3,783,937  files  1,753      14s
+  2025-09-01  events so far    4,207,749  files  4,730      19s
+  2025-10-01  events so far    4,629,803  files  7,611      25s
+  2025-11-01  events so far    5,079,004  files  8,878      28s
+  2025-12-01  events so far    5,550,484  files  8,909      29s
+  2026-01-01  events so far    6,227,307  files  8,942      31s
+  2026-02-01  events so far    6,672,541  files  8,974      33s
+  2026-03-01  events so far    7,121,128  files  9,004      35s
+  2026-04-01  events so far    7,616,246  files  9,036      36s
+  2026-05-01  events so far    8,115,466  files  9,067      38s
+  2026-06-01  events so far    8,635,747  files  9,099      39s
+  2026-07-01  events so far    9,141,807  files  9,130      41s
+  2026-08-01  events so far    9,689,112  files  9,162      43s
+  2026-09-01  events so far   10,237,994  files  9,194      45s
+  2026-09-30  events so far   10,768,351  files  9,224      46s
+done in 47s: 9,229 Parquet files, 0.26 GB under /home/jovyan/data/s010

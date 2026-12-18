@@ -1,0 +1,59 @@
+== before the drill: newest events metadata file, data file count
+metadata/v22.metadata.json
+672
+14:02:28 start reprocess 2026-02
+14:05:32 events data files written so far by the run: 5 -> stopping the job with kill -9
+job still running? 0 processes
+== after the kill: newest events metadata file, data file count
+metadata/v22.metadata.json
+678
+files left by the stopped run: 6
+== last lines the job printed
+run 2d6117ccfa2a: month 2026-02 from /home/jovyan/data/history
+  check exports              14.4 s
+  reference tables           14.6 s
+
+== runbook step 1: did the run finish? (show_runs.py)
+lake.kk.events
++-----------------------+-------------------+---------+------------+----------+
+|committed_at           |version            |operation|run_id      |rows_added|
++-----------------------+-------------------+---------+------------+----------+
+|2026-12-18 13:57:29.776|9194092026721165062|replace  |NULL        |86471295  |
+|2026-12-18 13:47:59.782|537465730330634492 |replace  |NULL        |16352051  |
+|2026-12-18 13:39:53.978|4014527704634958541|overwrite|71f324c68b5f|4670547   |
+|2026-12-18 12:20:15.03 |1812451620383109584|overwrite|1e43163584eb|4670547   |
+|2026-12-18 12:12:13.637|7650719507003010830|overwrite|5924bcd5d9d5|5429754   |
++-----------------------+-------------------+---------+------------+----------+
+
+runs that finished (a run missing here stopped part way)
++------------+--------------------------+------------+
+|run_id      |finished_at               |all_balanced|
++------------+--------------------------+------------+
+|b938a667de09|2026-12-18 14:00:01.292391|true        |
+|71f324c68b5f|2026-12-18 13:41:25.422075|true        |
+|6d2da09ea9cb|2026-12-18 13:35:32.338694|true        |
+|1e43163584eb|2026-12-18 12:21:41.37659 |true        |
+|5924bcd5d9d5|2026-12-18 12:16:41.240655|true        |
++------------+--------------------------+------------+
+
+14:06:25 == runbook step 2-3: run the same command again
+lowest C: free 23G
+real	4m42.830s
+exit=0
+|events     |2026-02-01  |4849196 |4419701   |429495       |true    |
+|order_lines|2026-02-01  |209168  |209168    |0            |true    |
+lowest C: free 22G
+real	2m31.247s
+exit=0
+lake.kk.events           2026-02: 0 extra rows, 0 missing rows
+lake.kk.order_lines      2026-02: 0 extra rows, 0 missing rows
+lake.kk.hourly_activity  2026-02: 0 extra rows, 0 missing rows
+the reprocessed month matches the full rebuild row for row
+files the stopped run left behind: 0
+data files on disk 710, used by some version 704, unused 6 (6.1 MB)
+  unused: event_ts_day=2026-02-01/00000-407-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+  unused: event_ts_day=2026-02-08/00001-408-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+  unused: event_ts_day=2026-02-09/00001-408-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00002.parquet
+  unused: event_ts_day=2026-02-14/00002-409-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+  unused: event_ts_day=2026-02-15/00002-409-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00002.parquet
+  unused: event_ts_day=2026-02-21/00003-410-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet

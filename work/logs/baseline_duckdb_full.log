@@ -1,0 +1,11 @@
+ Container baseline_duckdb_full Creating 
+ Container baseline_duckdb_full Created 
+  events                0.0 s
+  event hours         286.5 s
+  order lines          10.0 s
+  order hours           3.0 s
+  hourly                0.1 s
+  promotion hours       0.0 s
+  report                0.1 s
+wrote 74 promotions to /tmp/duck.csv
+total 300.7 s, peak memory 2048 mb

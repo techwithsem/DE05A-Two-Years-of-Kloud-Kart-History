@@ -44,6 +44,11 @@ Two facts make recovery simple:
 1. **Leave the tables alone.** Readers are still on the last complete version. Do not
    delete files or folders by hand.
 2. **Read the error** at the end of the job's output.
+   - **No error at all, and the output just stops** means the job was killed from outside
+     (for example `kill -9`, or Docker stopping). The exit code is not 0 (137 for a kill)
+     and the run is missing from `show_runs.py`'s "runs that finished" list. Go on to step 3.
+   - **No new output for many minutes, but the job is still running:** check whether the
+     laptop went to sleep (see "Note: power"). The job carries on when it wakes.
    - A message ending in "stopping so no wrong numbers are written" means an export
      changed shape (a column was added, removed or retyped). Do **not** re-run yet: go to
      section 2a.
@@ -60,8 +65,15 @@ Two facts make recovery simple:
 
    Every line must say `balanced = true`. The job exits with an error if one does not.
 5. **Clean up what the stopped run left behind.** Files it wrote before it stopped belong to
-   no version, so nobody reads them, but they take space. Remove them once the stopped
-   run is **at least 24 hours old**, and only while no other job is running:
+   no version, so nobody reads them, but they take space. First list them, per table, with
+   their size and when they can be removed:
+
+   ```powershell
+   docker compose exec spark spark-submit /home/jovyan/work/jobs/find_leftovers.py
+   ```
+
+   Remove them once the stopped run is **at least 24 hours old**, and only while no other
+   job is running:
 
    ```powershell
    docker compose exec spark spark-submit /home/jovyan/work/jobs/maintain_tables.py
@@ -76,6 +88,9 @@ Two facts make recovery simple:
 The export check runs before anything is written, so the tables are untouched.
 
 1. The message lists the file, and each column that is missing, extra or retyped.
+   The check compares column names and types only. A change of meaning with the same
+   type (for example a discount sent in pesewas instead of cedis) passes it. After any
+   export in a new format, compare that month's revenue with the month before.
 2. Never edit, move or delete the raw export. It is evidence.
 3. Ask whoever sends the export whether the change is intended.
    - **If it is a mistake:** wait for a corrected export, then re-run.
@@ -144,4 +159,22 @@ one-pass settings filled drive C and stopped Docker. To recover:
    docker compose exec spark bash -c 'rm -rf /tmp/blockmgr-* /tmp/spark-*'
    ```
 
-Keep at least 4 GB free on drive C before a full rebuild.
+Keep at least 10 GB free on drive C. A full rebuild uses a few GB of temporary files, and
+maintenance writes a new copy of every file it merges before it deletes the old one. On
+18 December, maintenance with about 3 GB free filled the disk and stopped Docker.
+
+## Note: power
+
+A laptop that sleeps freezes every running job. On 18 December the battery ran low during
+`evolve_tables.py` and Windows slept for 67 minutes. The job carried on when the laptop
+woke and finished correctly, but its run time was meaningless. On battery, Windows also
+slows the processor, so timed runs are slower.
+
+- Keep the laptop plugged in for any long or timed run.
+- If a job has written nothing for a long time, check whether Windows slept:
+
+  ```powershell
+  Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-Power'} -MaxEvents 10
+  ```
+
+  Event 42 is "entering sleep"; event 107 is "resumed from sleep".

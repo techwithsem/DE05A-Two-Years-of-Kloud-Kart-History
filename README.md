@@ -52,17 +52,22 @@ Every job reads `--data` (default `/home/jovyan/data/history`). Add
 
 | Command (after `docker compose exec spark spark-submit /home/jovyan/work/jobs/`) | What it does |
 |---|---|
-| `build_history.py` | rebuilds every table from the raw exports, then checks the row counts |
+| `build_history.py` | rebuilds every table from the raw exports, two months of events per pass, then checks the row counts |
 | `reprocess_month.py --month 2025-11` | rebuilds one month only |
 | `compare_month.py --month 2025-11` | proves the month matches the last full rebuild |
 | `check_counts.py` | checks raw rows = clean rows + rejected rows, for every month |
 | `apply_corrections.py` | applies Finance's corrections again and refreshes the report |
 | `show_correction_effect.py` | per promotion, what the corrections changed (by time travel) |
-| `maintain_tables.py` | merges small files, removes old versions and unused files |
+| `maintain_tables.py` | merges small files (last 90 days by day, older history by month), removes old versions and unused files, and prints what each step changed |
 | `evolve_tables.py` | the mid-lab change: day partitions and the correction reason column |
 | `show_runs.py` | did the last run finish? which run wrote each table version? |
 | `rollback_table.py --table events --tag full_build` | puts a table back on a known good version |
 | `explore_data.py` | the checks behind `docs/data_findings.md` |
+
+**Triple-volume test.** `build_history.py --copies 3` reads every export three times, each
+extra copy with its own ids. Run it with `-e KK_NAMESPACE=lake.kk3x` after `exec`, so its tables go to
+a separate namespace and `lake.kk` is not touched. The DuckDB baseline takes the same
+`--copies` option.
 
 The tables Adwoa queries live in the Iceberg namespace `lake.kk`:
 

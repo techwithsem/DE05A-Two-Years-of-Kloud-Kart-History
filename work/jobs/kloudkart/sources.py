@@ -20,29 +20,30 @@ def old_events(spark: SparkSession, paths: DataPaths, month: Month | None = None
     """old storefront events; for one month, only the folders that can hold it."""
     schema = schemas.with_folders(schemas.OLD_EVENTS, schemas.OLD_EVENT_FOLDERS)
     if month is None:
-        return _read_folders(spark, paths.clickstream, OLD_EVENT_GLOB, schema)
+        return with_copies(_read_folders(spark, paths.clickstream, OLD_EVENT_GLOB, schema), paths)
     # old folders are filed by month of arrival: a month's events land in it or the next one
-    wanted = {month.first_day, month.next_first_day}
+    wanted = {*month.first_days, month.next_first_day}
     folders = _read_folders(
         spark, paths.clickstream, OLD_EVENT_GLOB, schema, lambda f: old_folder_date(f) in wanted
     )
-    return folders.filter(_in_month(month, TimestampNTZType()))
+    return with_copies(folders.filter(_in_month(month, TimestampNTZType())), paths)
 
 
 def new_events(spark: SparkSession, paths: DataPaths, month: Month | None = None) -> DataFrame:
     """new storefront events; for one month, only the folders that can hold it."""
     schema = schemas.with_folders(schemas.NEW_EVENTS, schemas.NEW_EVENT_FOLDERS)
     if month is None:
-        return _read_folders(spark, paths.clickstream, NEW_EVENT_GLOB, schema)
+        return with_copies(_read_folders(spark, paths.clickstream, NEW_EVENT_GLOB, schema), paths)
     # new folders are filed by day of arrival, and events arrive up to a week late
     last_folder = month.next_first_day + timedelta(days=LATE_ARRIVAL_DAYS)
-    return _read_folders(
+    folders = _read_folders(
         spark,
         paths.clickstream,
         NEW_EVENT_GLOB,
         schema,
         lambda f: month.first_day <= folder_date(f) <= last_folder,
-    ).filter(_in_month(month, TimestampType()))
+    )
+    return with_copies(folders.filter(_in_month(month, TimestampType())), paths)
 
 
 def event_months(paths: DataPaths) -> list[Month]:
@@ -115,7 +116,18 @@ def _orders(
 ) -> DataFrame:
     """the order exports one order system wrote, read with that system's schema."""
     full = schemas.with_folders(schema, schemas.ORDER_FOLDERS)
-    return _read_folders(spark, paths.orders, ORDER_GLOB, full, keep)
+    return with_copies(
+        _read_folders(spark, paths.orders, ORDER_GLOB, full, keep), paths, "order_id"
+    )
+
+
+def with_copies(df: DataFrame, paths: DataPaths, id_column: str = "event_id") -> DataFrame:
+    """the rows once, or for a load test once per copy, each extra copy with new ids."""
+    every = df
+    for copy in range(2, paths.copies + 1):
+        new_ids = F.concat(F.col(id_column), F.lit(f"~{copy}"))
+        every = every.unionByName(df.withColumn(id_column, new_ids))
+    return every
 
 
 def _read_folders(

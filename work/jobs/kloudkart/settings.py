@@ -1,11 +1,13 @@
 """names, folders and fixed facts that every job shares."""
 
+import os
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 # the iceberg catalog "lake" is set up by spark-defaults.conf
-NAMESPACE = "lake.kk"
+# a load test can point every table at another namespace, leaving lake.kk untouched
+NAMESPACE = os.environ.get("KK_NAMESPACE", "lake.kk")
 EVENTS = f"{NAMESPACE}.events"
 ORDER_LINES = f"{NAMESPACE}.order_lines"
 PRODUCTS = f"{NAMESPACE}.products"
@@ -47,9 +49,14 @@ OPEN_HOURS = 12
 
 @dataclass(frozen=True)
 class DataPaths:
-    """where each raw export lives under one generated data folder."""
+    """where each raw export lives under one generated data folder.
+
+    copies above 1 is for load tests only: every event and order export is read that
+    many times, and each extra copy gets its own ids, so it counts as new data.
+    """
 
     root: str
+    copies: int = 1
 
     @property
     def clickstream(self) -> str:
@@ -83,9 +90,14 @@ class DataPaths:
 
 @dataclass(frozen=True)
 class Month:
-    """one calendar month, used to reprocess a single month."""
+    """one calendar month, or a few months in a row read in one pass (span).
+
+    a one-month reprocess always uses one month. a full rebuild reads two at a time,
+    so the late-arrival folders between them are read once, not twice.
+    """
 
     first_day: date
+    span: int = 1
 
     @classmethod
     def parse(cls, text: str) -> "Month":
@@ -93,9 +105,17 @@ class Month:
         return cls(date.fromisoformat(f"{text}-01"))
 
     @property
+    def first_days(self) -> list[date]:
+        """the first day of each month in the span."""
+        days = [self.first_day]
+        for _ in range(self.span - 1):
+            days.append(_month_after(days[-1]))
+        return days
+
+    @property
     def next_first_day(self) -> date:
-        """the first day of the following month."""
-        return (self.first_day + timedelta(days=32)).replace(day=1)
+        """the first day of the month after the span."""
+        return _month_after(self.first_days[-1])
 
     @property
     def start(self) -> datetime:
@@ -108,5 +128,13 @@ class Month:
         return datetime.combine(self.next_first_day, datetime.min.time())
 
     def __str__(self) -> str:
-        """the month as yyyy-mm."""
-        return self.first_day.strftime("%Y-%m")
+        """the month as yyyy-mm, or the first and last month of a span."""
+        first, last = self.first_days[0], self.first_days[-1]
+        if first == last:
+            return first.strftime("%Y-%m")
+        return f"{first:%Y-%m} to {last:%Y-%m}"
+
+
+def _month_after(first_day: date) -> date:
+    """the first day of the month after the one starting on first_day."""
+    return (first_day + timedelta(days=32)).replace(day=1)

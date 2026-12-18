@@ -61,14 +61,15 @@ Two facts make recovery simple:
    Every line must say `balanced = true`. The job exits with an error if one does not.
 5. **Clean up what the stopped run left behind.** Files it wrote before it stopped belong to
    no version, so nobody reads them, but they take space. Remove them once the stopped
-   run is **at least 60 minutes old**, and only while no other job is running:
+   run is **at least 24 hours old**, and only while no other job is running:
 
    ```powershell
-   docker compose exec spark spark-submit /home/jovyan/work/jobs/maintain_tables.py --orphan-minutes 60
+   docker compose exec spark spark-submit /home/jovyan/work/jobs/maintain_tables.py
    ```
 
-   The job refuses anything under 30 minutes. A running job's new files look unused until
-   it finishes, so a shorter limit could delete them.
+   The job refuses anything under 24 hours (`--orphan-minutes 1440`, the default), which is
+   also Iceberg's own limit. A running job's new files look unused until it finishes, so a
+   shorter limit could delete them.
 
 ### 2a. An export changed shape
 

@@ -12,8 +12,9 @@ from pyspark.sql import functions as F
 from kloudkart.session import get_spark
 from kloudkart.settings import CURATED_TABLES
 
-# a running job's new files look unused until it commits; never delete anything that young
-SAFE_ORPHAN_MINUTES = 30
+# a running job's new files look unused until it commits; never delete anything that young.
+# iceberg's remove_orphan_files procedure refuses anything under 24 hours itself.
+SAFE_ORPHAN_MINUTES = 24 * 60
 
 
 def options() -> argparse.Namespace:
@@ -23,7 +24,7 @@ def options() -> argparse.Namespace:
     parser.add_argument(
         "--orphan-minutes",
         type=int,
-        default=60,
+        default=SAFE_ORPHAN_MINUTES,
         help=f"only delete unused files older than this (at least {SAFE_ORPHAN_MINUTES})",
     )
     args = parser.parse_args()

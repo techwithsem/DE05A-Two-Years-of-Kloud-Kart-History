@@ -1,0 +1,8 @@
+  events                0.0 s
+bash: line 1: 99924 Bus error               (core dumped) python /home/jovyan/work/jobs/../baseline/duckdb_promo_report.py --data /home/jovyan/data/history --copies 3 --memory-limit 4500MB --threads 4 --out /home/jovyan/work/logs/duckdb_report_triple_6gb.csv
+
+real	3m53.577s
+user	4m38.443s
+sys	3m19.833s
+exit=135
+container memory before: 805.6MiB, peak during run: 5245 MiB

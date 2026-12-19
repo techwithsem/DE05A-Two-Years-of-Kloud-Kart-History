@@ -25,9 +25,9 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
 | full (today) | Adwoa's pandas script | 2 CPUs, 2 GB | 59 s | 1,985 MiB | killed, out of memory |
 | full (today) | DuckDB, same cleaning and report | 2 CPUs, 2 GB | 5 min 1 s | 1,610 MiB | finishes (report only) |
 | 3 × today | DuckDB | 2 CPUs, 2 GB | about 6 min | its whole 1.3 GiB limit | out of memory |
-| 3 × today | DuckDB | 4 CPUs, 6 GB | _pending_ | _pending_ | _pending_ |
+| 3 × today | DuckDB | 4 CPUs, 6 GB | 3 min 53 s | 5,245 MiB | no result: the laptop's disk filled |
 | full (today) | Spark pipeline | 4 CPUs, 6 GB | 22 min 50 s (best 21 min 56 s) | under 6 GB, 0 MB spilled | finishes, every table |
-| 3 × today | Spark pipeline | 4 CPUs, 6 GB | _pending_ | _pending_ | _pending_ |
+| 3 × today | Spark pipeline | 4 CPUs, 6 GB | 75 min 47 s | within 6 GB, 573 MB spilled to disk | finishes, every table, every count balanced |
 
 ## The flip point
 
@@ -36,6 +36,9 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
 - **DuckDB on the same laptop** builds today's report in 5 minutes, but not triple: its
   duplicate check runs out of memory. Its flip point lies between today's volume and
   three times it.
+- **Spark on the same 6 GB machine still finishes at triple volume,** in 75 min 47 s,
+  3.3 times today's time. It starts spilling to disk there (573 MB), so triple volume is
+  about where this one machine stops being comfortable, not where it fails.
 - **No cluster was needed for anything measured.** Spark here runs in local mode on one
   machine; the "distribution" is 4 cores in one container.
 
@@ -47,7 +50,7 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
    DuckDB is faster for the report alone. But the job also has to write the clean and
    rejected tables, audit the corrections by time travel, and replace one month at a time.
    Spark with Iceberg does all of that on the same 6 GB machine.
-2. **Adwoa's pandas script is retired.** It cannot hold even a tenth of today's data.
+2. **Adwoa's pandas script is retired.** It cannot hold even a twentieth of today's data.
    For quick questions on one machine, a tool like DuckDB reading the clean tables is the
    natural replacement (not tested here).
 
@@ -71,6 +74,10 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
   disk filling up each slowed or stopped runs (runbook, notes on the disk and power).
   A small always-on server, still one machine, would remove those risks for far less
   than a cluster.
-- **What would change the decision:** if the triple-volume rebuild cannot finish on one
-  6 GB machine, the next step is a larger single machine (more memory), not a cluster.
-  A cluster makes sense only when one large machine can no longer finish overnight.
+- **Triple volume still fits on one machine,** but in 76 minutes, not 20. Keeping a
+  20-minute rebuild at that size would need about four times the cores and more memory
+  (an estimate that assumes the time falls with the cores; not measured).
+  That means a larger single machine (for example 16 cores and 32 GB), not a cluster.
+- **What would change the decision:** a cluster makes sense only when one large machine
+  can no longer finish the rebuild overnight. At the growth measured here (time in step
+  with volume), that is far beyond three times today's data.

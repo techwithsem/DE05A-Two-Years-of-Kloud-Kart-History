@@ -35,11 +35,16 @@ Each sale is compared with the same hours on ordinary days in the four weeks bef
 ## Do you need to pay for a cluster?
 
 No. Rebuilding all two years of figures takes **22 minutes on one ordinary computer**, and
-refreshing one month takes about **3 minutes**. The target was 20 minutes for the full
+refreshing one month takes **3 to 4½ minutes**. The target was 20 minutes for the full
 rebuild, so it is close but slightly over. The analyst's current script fails, though: it
-runs out of memory at **one tenth** of today's data. Replacing it with software made for
+runs out of memory at **one twentieth** of today's data. Replacing it with software made for
 one machine fixes that. In a test, such software built the full promotion report in
 **5 minutes** on a laptop-sized machine. Neither option needs any cloud spending.
+
+The data can also grow. With **three times today's volume**, the same computer still
+rebuilt everything correctly, in **76 minutes**. That is fine for an overnight job but
+not for a 20-minute target. A larger single computer would bring it back near 20 minutes.
+A cluster is still not needed.
 
 ## What the corrections changed
 
@@ -59,6 +64,4 @@ one machine fixes that. In a test, such software built the full promotion report
 - **Profit:** product costs and margins are not in the data.
 - **Sales borrowed from later days:** whether shoppers simply wait for sales and buy less
   in the weeks after. The comparison only looks at the weeks before each sale.
-- **Three times today's volume:** not yet tested. The computer's disk space, not its
-  speed, is the first limit.
 - **The reseller's intent:** whether its discounted purchases are resold.

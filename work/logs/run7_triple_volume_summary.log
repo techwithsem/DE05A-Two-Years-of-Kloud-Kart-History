@@ -1,0 +1,26 @@
+run 7: full rebuild at triple volume (--copies 3, KK_NAMESPACE=lake.kk3x), run id feef3d48a599
+spark application local-1797605857485, 4 cpus / 6 gb container
+
+the job's printed output stops at 15:27 (run7_triple_volume.log): a commit at that time let the
+pre-commit hooks rewrite the log file while the job still had it open, so the rest of its output
+went to the replaced file. the job itself was not affected. the numbers below come from the spark
+event log and the tables' version history (run7_triple_volume_show_runs.log).
+
+application start   14:57:35
+application end     16:13:22   exit code 0, 212 jobs, all succeeded
+duration            4547.4 s (75 min 47 s)
+
+step times from table version times:
+  reference tables written      14:58:35
+  events, 13 two-month passes   14:58:35 to 15:57:01   58 min 26 s
+  order lines                   to 16:01:31             4 min 30 s
+  corrections                   to 16:03:46             2 min 15 s
+  hourly activity, report       to 16:09:51             6 min  5 s
+  row count check               16:10:07, every count balanced (all_balanced = true)
+
+from the task metrics in the event log:
+  shuffle written     4,441 MB
+  spilled to disk       573 MB   (0 MB at today's volume)
+  longest task         92.8 s
+
+the warehouse namespace lake.kk3x (5.2 gb) was deleted after these numbers were taken.

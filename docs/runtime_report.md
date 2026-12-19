@@ -18,7 +18,7 @@ are in `work/logs/`, named in each section.
 |---|---|---|
 | Full rebuild in under 20 minutes | **21 min 56 s** (run 4); **22 min 50 s** in fair conditions on 18 December (run 6) | **No, missed by 2 to 3 minutes** |
 | One month in under 3 minutes, before the mid-lab change | **2 min 54 s** (December 2024); 3 min 7 s (November 2025) | Yes for December 2024; November 2025 by 7 s |
-| One month in under 3 minutes, after the mid-lab change | 4 min 26 s with the layout as first changed; _pending_ with writes grouped by day | **No** (see below) |
+| One month in under 3 minutes, after the mid-lab change | 4 min 26 s (November 2025) | **No** (see below) |
 | Reprocessed month matches a full rebuild | 0 extra and 0 missing rows, every time it was checked (4 checks) | Yes |
 
 Every full run's row counts balanced (51 of 51 lines `balanced = true`).
@@ -71,7 +71,13 @@ moves every row. The events step of a month went from 54 to 61 s to 92 to 100 s:
 |---|---:|---:|---:|
 | Before the change (18 Dec) | 61.2 s | 194.8 s | 3 min 47 s |
 | After the change, range distribution | 100.0 s | 239.5 s | 4 min 26 s |
-| After the change, writes grouped by day (hash) | _pending_ | _pending_ | _pending_ |
+
+**Not yet tested: writes grouped by day.** Setting `write.distribution-mode` to `hash`
+after the change would send each day to one writer task with no sampling pass. That should
+win back most of the 40 s, because with daily partitions a month has about 30 groups, not
+the single group that made `hash` slow in ADR 0004. The test was due to run on 18
+December, but the laptop's disk filled during the DuckDB test before it (see triple
+volume). So the pipeline keeps range distribution, the layout that was measured.
 
 ## Adwoa's pandas script: where and why it fails
 
@@ -100,7 +106,7 @@ Peak memory is sampled every second with `docker stats` (`baseline_summary.log`)
 |---|---|---:|---:|---|
 | Today | 2 CPUs, 2 GB | 301 s (5 min 1 s) | 1,610 MiB | Finishes, 74 promotions |
 | 3 × today | 2 CPUs, 2 GB | stopped after about 6 min | 1.3 GiB, its whole limit | **Out of memory** while removing duplicate events |
-| 3 × today | 4 CPUs, 6 GB (Spark's budget) | _pending_ | _pending_ | _pending_ |
+| 3 × today | 4 CPUs, 6 GB (Spark's budget) | stopped after 3 min 53 s | 5,245 MiB | **No result:** the laptop's disk filled (see triple volume) |
 
 DuckDB streams the files, so it finishes today's volume on the laptop where pandas
 cannot. At triple volume, the duplicate check has to remember 324 million event ids at
@@ -130,8 +136,25 @@ duplicates. Spark wrote to a separate namespace (`KK_NAMESPACE=lake.kk3x`).
 | Tool | Machine | Time | Result |
 |---|---|---:|---|
 | DuckDB | 2 CPUs, 2 GB | about 6 min | **Out of memory** |
-| DuckDB | 4 CPUs, 6 GB | _pending_ | _pending_ |
-| Spark pipeline, full rebuild | 4 CPUs, 6 GB | _pending_ | _pending_ |
+| DuckDB | 4 CPUs, 6 GB | 3 min 53 s, then stopped | **No result** (the laptop's disk filled) |
+| Spark pipeline, full rebuild | 4 CPUs, 6 GB | **75 min 47 s** | **Finishes, every row count balanced** |
+
+The Spark rebuild at triple volume took 3.3 times as long as at today's volume (22 min 50 s),
+so on this machine its time grows in step with the data. The events took 58 min 26 s (17 min
+at today's volume), order lines 4 min 30 s, corrections 2 min 15 s, and the report 6 min 5 s.
+It is the first run that ran short of memory: 573 MB spilled to disk (0 MB at today's
+volume), and the cached events of the busiest pass, November to December 2025, no longer fit
+in memory. It slowed down but did not fail. Evidence: `run7_triple_volume_summary.log` and
+`run7_triple_volume_show_runs.log`. The job's own printed output stops at 15:27, because a
+commit at that time let the pre-commit hooks rewrite the log file while the job still had it
+open. The times above come from the Spark event log and the tables' version history instead.
+
+**DuckDB with Spark's budget gave no result.** With a 4.5 GB limit and 4 threads, it
+reached 5,245 MiB of container memory. After 3 min 53 s it stopped with exit 135, a bus
+error (`baseline_duckdb_triple_6gb.log`). The cause was the laptop, not DuckDB: when
+DuckDB runs short of memory it writes temporary files, and those grew Docker's disk image
+(43.8 GB) until C: had 1.5 GB left. After that Docker could not write at all ("input/output
+error"). This is the same disk limit the runbook warns about: keep 10 GB free on C:.
 
 ## Tuning steps
 

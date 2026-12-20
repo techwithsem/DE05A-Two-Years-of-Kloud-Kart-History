@@ -37,7 +37,7 @@ ignore = [
 # test data copies the exports, whose times carry no timezone (dtz001)
 "work/tests/**" = ["S101", "PLR2004", "INP001", "DTZ001"]
 "work/jobs/*.py" = ["INP001"]
-"work/baseline/*.py" = ["INP001", "S608"]
+"work/baseline/*.py" = ["INP001"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -48,6 +48,8 @@ quote-style = "double"
 [tool.pylint.main]
 py-version = "3.13"
 source-roots = ["work/jobs"]
+# lets pylint find the kloudkart package even when it checks only the changed files
+init-hook = "import sys; sys.path.insert(0, 'work/jobs')"
 ignore-paths = ["^generate_history.py$", "^analyst_promo_report.py$", "^resources Module 05/.*$"]
 fail-under = 10.0
 

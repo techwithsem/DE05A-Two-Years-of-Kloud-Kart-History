@@ -15,6 +15,7 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 | `work/jobs/*.py` | the commands you run (listed below) |
 | `work/baseline/duckdb_promo_report.py` | the same report on one machine with DuckDB, for comparison |
 | `work/tests/` | tests for the rules that decide the numbers |
+| `work/logs/` | the raw output of every timed run the docs cite; `work/logs/README.md` says which log backs which claim |
 | `docs/data_findings.md` | every problem found in the raw data, ranked, with the row count table |
 | `docs/runtime_report.md` | the measurements: pandas failure, Spark runs, tuning, file layout |
 | `docs/decisions/` | the decision records (ADRs) |
@@ -22,7 +23,19 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 | `docs/improvement.md` | the improvement built beyond the brief |
 | `docs/runbooks/recovery.md` | how to check, recover, re-run a month and roll back |
 | `docs/postmortems/` | write-ups of the incident drills |
-| `docs/evidence/` | Spark UI screenshots and run logs |
+| `docs/evidence/` | the Spark history server's stage summary of run 4 (shuffle, spill, task times), from `stage_report.py` |
+| `docker-compose.yml` | the provided compose file; only its 4 mount paths were changed, to point at `resources Module 05/resources Module 05A/` |
+| `resources Module 05/resources Module 05A/` | the lab's own files, unchanged: generator, Adwoa's script, Spark settings, `.env.example` |
+| `.github/workflows/checks.yml` | runs every code check and every test on each push |
+
+## Requirements
+
+- Docker Desktop with at least 10 GB of memory and 4 CPUs for its Linux VM. Spark is pinned
+  to 4 CPUs and 6 GB, and the baseline container to 2 CPUs and 2 GB.
+- **At least 15 GB free on the drive Docker uses.** The history is about 2 GB, the tables
+  about 3.5 GB, and Spark's temporary files need room. Docker's disk image grows but never
+  shrinks by itself, and Docker stops working when the drive fills.
+- Python 3.13 or newer on the host, only for the code checks.
 
 ## Setup
 
@@ -45,6 +58,19 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 
 In Git Bash, run `export MSYS_NO_PATHCONV=1` first, or Git Bash rewrites the `/home/...` paths.
 
+## From nothing to every table, in order
+
+Each command goes after `docker compose exec spark spark-submit /home/jovyan/work/jobs/`:
+
+1. `build_history.py`: every table from the raw exports, with Finance's corrections, the
+   promotion report and the row count check (about 22 minutes).
+2. `evolve_tables.py`: the mid-lab change (day partitions, the correction reason column).
+   Run it once; later rebuilds keep it.
+3. `maintain_tables.py`: compaction, old versions expired, unused files removed.
+4. `reprocess_month.py --month 2025-11`, then `compare_month.py --month 2025-11`: one month
+   rebuilt alone, and proof that it matches the full rebuild.
+5. `show_runs.py` and `check_counts.py`: did every run finish, and does every row add up?
+
 ## Running the pipeline
 
 Every job reads `--data` (default `/home/jovyan/data/history`). Add
@@ -64,6 +90,28 @@ Every job reads `--data` (default `/home/jovyan/data/history`). Add
 | `find_leftovers.py` | lists data files a stopped run left behind, and when they can be cleaned up |
 | `rollback_table.py --table events --tag full_build` | puts a table back on a known good version |
 | `explore_data.py` | the checks behind `docs/data_findings.md` |
+| `layout_tests.py` | writes the same events in several layouts and times Adwoa's main question on each (file count, size, compression, partitioning) |
+
+`stage_report.py` needs no Spark. It reads the history server after a run:
+`python work/jobs/stage_report.py --app latest --top 8 --save docs/evidence/run.json`.
+
+## The baselines
+
+Adwoa's pandas script, unchanged, in the 2 CPU / 2 GB "laptop" container. Set
+`BASELINE_DATASET=dev` in `.env` for the small copy; the default is the full history:
+
+```powershell
+docker compose --profile baseline run --rm pandas
+```
+
+The same report in DuckDB, in the same container:
+
+```powershell
+docker compose --profile baseline run --rm --entrypoint bash pandas -c "pip install -q --user duckdb && python /home/jovyan/work/baseline/duckdb_promo_report.py --data /home/jovyan/data/history --out /home/jovyan/work/logs/duckdb_report.csv"
+```
+
+Watch peak memory with `docker stats` in a second terminal. Exit code 137 means the
+container ran out of memory.
 
 **Triple-volume test.** `build_history.py --copies 3` reads every export three times, each
 extra copy with its own ids. Run it with `-e KK_NAMESPACE=lake.kk3x` after `exec`, so its tables go to
@@ -105,3 +153,9 @@ The checks are:
 - vulture, for dead code
 - xenon, for complexity
 - detect-secrets
+- pip-audit, for known security holes in the pinned libraries:
+  `python -m pip_audit -r requirements-dev.txt -r work/tests/requirements.txt`
+
+On every push, GitHub runs all of these and every test (`.github/workflows/checks.yml`).
+The tests run there on Spark 4.1.2 and Java 21, the versions in the lab image, installed
+from `work/tests/requirements.txt`.

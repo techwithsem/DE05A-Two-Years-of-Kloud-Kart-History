@@ -148,10 +148,7 @@ def options() -> argparse.Namespace:
     parser.add_argument("--data", default="/home/jovyan/data/history")
     parser.add_argument("--out", default="/home/jovyan/work/logs/duckdb_report.csv")
     parser.add_argument(
-        "--copies",
-        type=int,
-        default=1,
-        help="load test only: read every export this many times (3 = triple volume)",
+        "--copies", type=int, default=1, help="read the history n times (3 = triple)"
     )
     parser.add_argument(
         "--memory-limit",

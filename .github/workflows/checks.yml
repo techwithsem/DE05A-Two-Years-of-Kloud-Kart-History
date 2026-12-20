@@ -1,0 +1,52 @@
+# runs the same code checks as the local pre-commit hook, and every test, on each push.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  code-checks:
+    name: code checks (ruff, pylint, mypy, bandit, vulture, xenon, detect-secrets, pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: install the checkers
+        run: python -m pip install -r requirements-dev.txt
+      - name: point the hook's windows python path at this python
+        # .pre-commit-config.yaml calls ./.venv/Scripts/python.exe (the windows venv).
+        # a link with that name lets the very same config run here, unchanged.
+        run: mkdir -p .venv/Scripts && ln -s "$(command -v python)" .venv/Scripts/python.exe
+      - name: run every check
+        run: python -m pre_commit run --all-files --show-diff-on-failure
+      - name: look for known security holes in the pinned libraries
+        run: python -m pip_audit -r requirements-dev.txt -r work/tests/requirements.txt
+
+  tests:
+    name: tests (local spark 4.1.2, java 21, as in the lab image)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: work/tests/requirements.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: install spark and the test tools
+        run: python -m pip install -r work/tests/requirements.txt
+      - name: run the tests
+        run: python -m pytest -p no:cacheprovider -v

@@ -13,3 +13,4 @@ xenon==0.9.3
 radon==6.0.1
 detect-secrets==1.5.0
 pre_commit==4.7.0
+pip-audit==2.10.1

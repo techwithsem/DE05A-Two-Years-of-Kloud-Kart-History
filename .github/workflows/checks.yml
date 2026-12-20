@@ -49,8 +49,8 @@ jobs:
       - name: install spark and the test tools
         run: python -m pip install -r work/tests/requirements.txt
       - name: run the tests, and fail if they cover less of the pipeline code than now
-        # the floor sits just under today's coverage. not covered: the row count check, file
-        # reading and job wiring, which the timed full runs in work/logs exercise
+        # the floor sits just under the 70% measured on 20 december. not covered: the row
+        # count check, file reading and job wiring, which the timed full runs exercise
         run: >-
           python -m pytest -p no:cacheprovider -v
-          --cov=kloudkart --cov-report=term-missing --cov-fail-under=65
+          --cov=kloudkart --cov-report=term-missing --cov-fail-under=67

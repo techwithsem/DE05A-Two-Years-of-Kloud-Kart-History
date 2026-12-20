@@ -18,7 +18,7 @@ are in `work/logs/`, named in each section.
 |---|---|---|
 | Full rebuild in under 20 minutes | **21 min 56 s** (run 4); **22 min 50 s** in fair conditions on 18 December (run 6) | **No, missed by 2 to 3 minutes** |
 | One month in under 3 minutes, before the mid-lab change | **2 min 54 s** (December 2024); 3 min 7 s (November 2025) | Yes for December 2024; November 2025 by 7 s |
-| One month in under 3 minutes, after the mid-lab change | 4 min 26 s (November 2025) | **No** (see below) |
+| One month in under 3 minutes, after the mid-lab change | 4 min 26 s (November 2025, 18 Dec); 4 min 37 s with writes grouped by day (20 Dec, lab 5B running alongside) | **No** (see below) |
 | Reprocessed month matches a full rebuild | 0 extra and 0 missing rows, every time it was checked (4 checks) | Yes |
 
 Every full run's row counts balanced (51 of 51 lines `balanced = true`).
@@ -42,8 +42,9 @@ Events take three quarters of the time. They are built in passes over the raw fo
 - **Where the events time goes,** timed part by part on three months
   (`month_parts` benchmark): reading and checking the month into memory 17 to 24 s,
   finding repeated ids 5 to 8 s, writing 16 to 23 s. Garbage collection was 4.9% of task
-  time in run 4, and nothing spilled to disk. The 4 cores were 85% busy on average, so
-  the time is real work, not waiting.
+  time in run 4, and nothing spilled to disk. Over the whole run the 4 cores were 82%
+  busy (task run time against 4 × the run's length), so the time is real work, not
+  waiting.
 - **Tried and rejected: not keeping the month in memory.** It was slower or equal in all
   three months (54.5 against 50.8 s, 58.0 against 44.3 s, 42.6 against 43.3 s).
 - **Tried and kept: two months per pass.** A month reads its own folders plus the next
@@ -143,12 +144,20 @@ the row count check, in Iceberg tables with time travel and one-month reprocessi
 
 Run 4 is application `local-1797510205305` in the Spark history server
 (`docker compose --profile history up -d spark-history`, then port 18080). Its stage
-summary is saved in `docs/evidence/run4_full_final_stages.json`:
+summary is saved in `docs/evidence/run4_full_final_stages.json`, and pictures of its
+Spark UI pages are next to it:
 
 - 335 stages, 1,304 s
 - 1,508 MB shuffled in total, **0 MB spilled** to disk
-- The slowest stages are many short tasks, not one overloaded task: the longest stage took
-  62.5 s, but its slowest task took 1.1 s (median 0.7 s)
+- **No stage is held up by one overloaded task.** The longest stage in the Spark UI's list
+  (`run4_stages_longest_first.png`), stage 376 at 56 s, has 8 tasks of 4 to 9 s, median
+  8 s (`run4_busiest_stage_task_times.png`). Its last 4 tasks started 48 s after the first
+  4, because stage 377 held the other cores at the same time. The stage that took longest
+  from submission to end, 435 at 62.5 s, mostly waited for cores the same way: its 13
+  tasks ran 0.4 to 1 s each (`run4_longest_stage_task_times.png`).
+- **Run 7** (triple volume, application `local-1797605857485`): the stage that spilled
+  the most, in the order lines step, wrote 267 MiB to disk spread evenly over its tasks,
+  66.8 MiB on each of 4 (`run7_triple_volume_spill_stage.png`).
 
 ## Triple volume
 
@@ -165,9 +174,12 @@ duplicates. Spark wrote to a separate namespace (`KK_NAMESPACE=lake.kk3x`).
 The Spark rebuild at triple volume took 3.3 times as long as at today's volume (22 min 50 s),
 so on this machine its time grows in step with the data. The events took 58 min 26 s (17 min
 at today's volume), order lines 4 min 30 s, corrections 2 min 15 s, and the report 6 min 5 s.
-It is the first run that ran short of memory: 573 MB spilled to disk (0 MB at today's
-volume), and the cached events of the busiest pass, November to December 2025, no longer fit
-in memory. It slowed down but did not fail. Evidence: `run7_triple_volume_summary.log` and
+It is the first run that ran short of memory. 573 MB spilled to disk (0 MB at today's
+volume): about 150 MB in the events passes, 280 MB writing the order lines and 169 MB in
+the report step. And from the November to December 2024 pass on, a pass's events no
+longer all fit in the in-memory cache (104 "not enough space to cache" warnings between
+15:03 and 15:26, where the printed log stops). That pass, the busiest, took 419 s against
+144 to 245 s for the other passes the log shows. It slowed down but did not fail. Evidence: `run7_triple_volume_summary.log` and
 `run7_triple_volume_show_runs.log`. The job's own printed output stops at 15:27, because a
 commit at that time let the pre-commit hooks rewrite the log file while the job still had it
 open. The times above come from the Spark event log and the tables' version history instead.

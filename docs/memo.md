@@ -35,7 +35,7 @@ Each sale is compared with the same hours on ordinary days in the four weeks bef
 ## Do you need to pay for a cluster?
 
 No. Rebuilding all two years of figures takes **22 minutes on one ordinary computer**, and
-refreshing one month takes **3 to 4½ minutes**. The target was 20 minutes for the full
+refreshing one month takes **3 to 5 minutes**. The target was 20 minutes for the full
 rebuild, so it is close but slightly over. The analyst's current script fails, though: it
 runs out of memory at **one twentieth** of today's data. Replacing it with software made for
 one machine fixes that. In a test, such software built the full promotion report in

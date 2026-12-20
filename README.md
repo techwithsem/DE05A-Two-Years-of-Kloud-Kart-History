@@ -23,7 +23,7 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 | `docs/improvement.md` | the improvement built beyond the brief |
 | `docs/runbooks/recovery.md` | how to check, recover, re-run a month and roll back |
 | `docs/postmortems/` | write-ups of the incident drills |
-| `docs/evidence/` | the Spark history server's stage summary of run 4 (shuffle, spill, task times), from `stage_report.py` |
+| `docs/evidence/` | Spark UI evidence: run 4's stage summary from `stage_report.py`, and pictures of the history server pages behind the runtime report (run 4's stages and task times, run 7's spill) |
 | `docker-compose.yml` | the provided compose file; only its 4 mount paths were changed, to point at `resources Module 05/resources Module 05A/` |
 | `resources Module 05/resources Module 05A/` | the lab's own files, unchanged: generator, Adwoa's script, Spark settings, `.env.example` |
 | `.github/workflows/checks.yml` | runs every code check and every test on each push |

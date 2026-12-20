@@ -91,3 +91,9 @@ min_confidence = 80
 [tool.pytest.ini_options]
 testpaths = ["work/tests"]
 pythonpath = ["work/jobs"]
+
+[tool.coverage.run]
+# the session test starts python itself, so measure that python too
+patch = ["subprocess"]
+# spark's own python workers inherit that, and they import none of the pipeline code
+disable_warnings = ["module-not-imported", "no-data-collected"]

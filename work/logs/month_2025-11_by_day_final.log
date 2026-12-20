@@ -1,0 +1,80 @@
+# started 2026-12-20 20:31:29, lab 5b cpu 2%, C: free 13 GB
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/20 20:31:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/20 20:31:44 INFO SparkContext: Running Spark version 4.1.2
+26/12/20 20:31:44 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/20 20:31:44 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/20 20:31:44 INFO ResourceUtils: ==============================================================
+26/12/20 20:31:45 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/20 20:31:45 INFO ResourceUtils: ==============================================================
+26/12/20 20:31:45 INFO SparkContext: Submitted application: reprocess_month_2025-11
+26/12/20 20:31:45 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 20:31:45 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 20:31:45 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 20:31:45 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 20:31:45 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 20:31:45 INFO Utils: Successfully started service 'sparkDriver' on port 42389.
+26/12/20 20:31:45 INFO SparkEnv: Registering MapOutputTracker
+26/12/20 20:31:45 INFO SparkEnv: Registering BlockManagerMaster
+26/12/20 20:31:46 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/20 20:31:46 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/20 20:31:46 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/20 20:31:46 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d5cc4132-b3e6-4309-a379-4de30531e534
+26/12/20 20:31:46 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/20 20:31:46 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/20 20:31:46 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/20 20:31:47 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://e1c048ffef78:42389/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797798704861
+26/12/20 20:31:47 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/20 20:31:47 INFO ResourceProfile: Limiting resource is cpu
+26/12/20 20:31:47 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/20 20:31:47 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 20:31:47 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 20:31:47 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 20:31:47 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 20:31:47 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 20:31:47 INFO Executor: Starting executor ID driver on host e1c048ffef78
+26/12/20 20:31:47 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/20 20:31:47 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/20 20:31:47 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/20 20:31:47 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@4b75594d for default.
+26/12/20 20:31:47 INFO Executor: Fetching spark://e1c048ffef78:42389/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797798704861
+26/12/20 20:31:47 INFO TransportClientFactory: Successfully created connection to e1c048ffef78/172.18.0.2:42389 after 58 ms (0 ms spent in bootstraps)
+26/12/20 20:31:47 INFO Utils: Fetching spark://e1c048ffef78:42389/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-0083edee-ce21-4823-bfd7-1d9529af8770/userFiles-b4049894-110e-4a79-a120-327057537f5a/fetchFileTemp11473845578234166330.tmp
+26/12/20 20:31:48 INFO Executor: Adding file:/tmp/spark-0083edee-ce21-4823-bfd7-1d9529af8770/userFiles-b4049894-110e-4a79-a120-327057537f5a/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/20 20:31:48 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38125.
+26/12/20 20:31:48 INFO NettyBlockTransferService: Server created on e1c048ffef78:38125
+26/12/20 20:31:48 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/20 20:31:48 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, e1c048ffef78, 38125, None)
+26/12/20 20:31:48 INFO BlockManagerMasterEndpoint: Registering block manager e1c048ffef78:38125 with 2.2 GiB RAM, BlockManagerId(driver, e1c048ffef78, 38125, None)
+26/12/20 20:31:48 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, e1c048ffef78, 38125, None)
+26/12/20 20:31:48 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, e1c048ffef78, 38125, None)
+26/12/20 20:31:48 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797798707327/events_1_local-1797798707327.zstd
+26/12/20 20:31:59 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/20 20:31:59 INFO SharedState: Warehouse path is 'file:/home/jovyan/work/spark-warehouse'.
+run b05a5cff7050: month 2025-11 from /home/jovyan/data/history
+  check exports              33.3 s
+  reference tables           24.7 s
+  events 2025-11            194.4 s
+  events                    194.4 s
+  order lines                86.6 s
+  corrections                90.4 s
+26/12/20 20:39:39 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/20 20:39:39 WARN DataSourceV2Strategy: Can't translate true to source filter, unsupported expression
+  promotion report           27.4 s
++-----------+------------+--------+----------+-------------+--------+
+|source     |record_month|raw_rows|clean_rows|rejected_rows|balanced|
++-----------+------------+--------+----------+-------------+--------+
+|corrections|NULL        |1891    |1884      |7            |true    |
+|events     |2025-11-01  |4670547 |4670547   |0            |true    |
+|order_lines|2025-11-01  |441622  |220811    |220811       |true    |
++-----------+------------+--------+----------+-------------+--------+
+
+  row counts                 76.4 s
+  month 2025-11             541.2 s
+
+real	9m41.649s
+user	20m43.678s
+sys	3m43.505s
+exit=0
+# while it ran: lab 5b cpu at most 299%, C: free 13 GB

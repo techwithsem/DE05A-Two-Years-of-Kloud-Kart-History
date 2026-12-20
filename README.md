@@ -133,7 +133,8 @@ The tables Adwoa queries live in the Iceberg namespace `lake.kk`:
 
 ## Tests and code checks
 
-Tests run inside the Spark container, after a one-time `pip install --user pytest`:
+Tests run inside the Spark container, after a one-time `pip install --user pytest`.
+The table tests use Iceberg in a temporary folder, so they never touch `lake.kk`:
 
 ```powershell
 docker compose exec spark bash -c 'export PYTHONPATH=/usr/local/spark/python:$(ls /usr/local/spark/python/lib/py4j-*-src.zip):/home/jovyan/work/jobs; python -m pytest -p no:cacheprovider /home/jovyan/work/tests'
@@ -158,5 +159,9 @@ The checks are:
   `python -m pip_audit -r requirements-dev.txt -r work/tests/requirements.txt`
 
 On every push, GitHub runs all of these and every test (`.github/workflows/checks.yml`).
-The tests run there on Spark 4.1.2 and Java 21, the versions in the lab image, installed
-from `work/tests/requirements.txt`.
+The tests run there on Spark 4.1.2 with Iceberg 1.11 and Java 21, the versions in the lab
+image, installed from `work/tests/requirements.txt`. The run also fails if the tests cover
+less than 65% of the pipeline code. The rules that decide the numbers (events, orders,
+promotions, rejected rows, Finance's corrections) and the table writes are tested on small
+made-up data. Not unit-tested: the row count check, the file reading and the job wiring,
+which the timed runs in `work/logs/` exercise on the real data.

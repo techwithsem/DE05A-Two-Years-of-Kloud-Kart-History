@@ -30,6 +30,7 @@ whole `spark-submit`.
 | `month_2025-11.log`, `month_2025-11_v5.log` | November 2025 before the mid-lab change: 3 min 7 s (17 Dec), 3 min 47 s (18 Dec) |
 | `month_2025-11_after_change.log`, `month_2025-11_final.log` | November 2025 after the mid-lab change: 4 min 29 s and 4 min 26 s |
 | `month_2025-11_range_1.log`, `month_2025-11_hash_by_day_1.log`, `month_2025-11_range_2.log`, `month_2025-11_hash_by_day_2.log` | November 2025 on 20 December, alternating the two write layouts: range 4 min 57 s and 5 min 3 s, by day 4 min 37 s and 4 min 45 s. Each log's first and last lines say how busy lab 5B was. |
+| `month_2025-11_by_day_final.log` | A fifth run, on the final layout: 9 min 42 s. Not used as a measurement: lab 5B used up to 3 of the 6 cores during it. |
 | `month_2025-11_layout_files.log` | The files each of those writes added: 34 and 33 with range, 30 and 30 (one per day) by day |
 | `layout_by_day_applied.log` | The by-day layout put on the existing tables with `partition_by_day()` from `evolve_tables.py` |
 | `compare_2025-11.log`, `compare_2025-11_v5.log`, `compare_2025-11_after_change.log`, `compare_2025-11_hash_by_day.log` | The reprocessed month against the full rebuild: 0 extra and 0 missing rows each time |

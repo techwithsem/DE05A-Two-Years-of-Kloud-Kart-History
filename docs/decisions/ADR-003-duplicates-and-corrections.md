@@ -1,4 +1,4 @@
-# ADR 0003: How duplicates and Finance's corrections are applied
+# ADR-003: How duplicates and Finance's corrections are applied
 
 ## Context
 

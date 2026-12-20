@@ -1,4 +1,4 @@
-# ADR 0001: Does this job need distributed processing?
+# ADR-001: Does this job need distributed processing?
 
 ## Context
 
@@ -25,7 +25,7 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
 | full (today) | Adwoa's pandas script | 2 CPUs, 2 GB | 59 s | 1,985 MiB | killed, out of memory |
 | full (today) | DuckDB, same cleaning and report | 2 CPUs, 2 GB | 5 min 1 s | 1,610 MiB | finishes (report only) |
 | 3 × today | DuckDB | 2 CPUs, 2 GB | about 6 min | its whole 1.3 GiB limit | out of memory |
-| 3 × today | DuckDB | 4 CPUs, 6 GB | 3 min 53 s | 5,245 MiB | no result: the laptop's disk filled |
+| 3 × today | DuckDB | 4 CPUs, 6 GB | 6 min 42 s | 4,970 MiB, its 4.5 GB limit full | out of memory, after writing 5.6 GB to disk |
 | full (today) | Spark pipeline | 4 CPUs, 6 GB | 22 min 50 s (best 21 min 56 s) | under 6 GB, 0 MB spilled | finishes, every table |
 | 3 × today | Spark pipeline | 4 CPUs, 6 GB | 75 min 47 s | within 6 GB, 573 MB spilled to disk | finishes, every table, every count balanced |
 
@@ -34,8 +34,9 @@ three times, each copy with its own ids (`--copies 3`). Logs are in `work/logs/`
 - **Adwoa's pandas script** stops working at **5% of today's volume** on a 2 GB laptop.
   It loads every event into memory at once, so today's data is far past its limit.
 - **DuckDB on the same laptop** builds today's report in 5 minutes, but not triple: its
-  duplicate check runs out of memory. Its flip point lies between today's volume and
-  three times it.
+  duplicate check runs out of memory, on 2 GB and on Spark's 6 GB alike. Its flip point
+  lies between today's volume and three times it. A DuckDB version that removes
+  duplicates a month at a time, as the Spark job does, was not tried.
 - **Spark on the same 6 GB machine still finishes at triple volume,** in 75 min 47 s,
   3.3 times today's time. It starts spilling to disk there (573 MB), so triple volume is
   about where this one machine stops being comfortable, not where it fails.

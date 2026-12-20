@@ -1,4 +1,4 @@
-# ADR 0002: Daily partitions for Adwoa's last 90 days
+# ADR-002: Daily partitions for Adwoa's last 90 days
 
 ## Context
 
@@ -27,9 +27,13 @@ At today's volume they are still slower than monthly ones: a day of events is on
    Iceberg partition evolution: only the table description changes. No data file is
    rewritten, old files keep their monthly layout, and queries read both layouts
    together.
-2. **Sort new writes by category, then time** (`WRITE ORDERED BY category, event_ts`).
-   Rows of one category sit together in each file, so a filter on category can skip
-   blocks of rows by their minimum and maximum values.
+2. **Write each day as one file, sorted by category, then time**
+   (`WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED BY category, event_ts`). Rows of one
+   category sit together in each file, so a filter on category can skip blocks of rows
+   by their minimum and maximum values. The first version sorted across the whole month
+   (`WRITE ORDERED BY`): the same order inside each file, but it needs a sampling pass
+   first and split some days over two files. Writing by day was about 10 s a month
+   faster (four alternating runs on 20 December, `docs/runtime_report.md`).
 3. **Only the recent months stay daily.** Maintenance merges the files of the months
    that hold the last 90 days into the daily layout. It merges everything older back
    into the original monthly layout (Iceberg's `output-spec-id` option, in

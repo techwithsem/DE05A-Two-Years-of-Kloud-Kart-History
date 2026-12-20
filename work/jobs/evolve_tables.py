@@ -28,13 +28,17 @@ def add_correction_reason(spark: SparkSession) -> None:
 
 
 def partition_by_day(spark: SparkSession, table: str, column: str) -> None:
-    """switch new writes from monthly to daily partitions, sorted by category."""
+    """switch new writes from monthly to daily partitions, each day sorted by category."""
     layout = spark.sql(f"SHOW CREATE TABLE {table}").first()
     if layout is not None and f"days({column})" in layout[0]:
         print(f"{table} is already partitioned by day")
-        return
-    spark.sql(f"ALTER TABLE {table} REPLACE PARTITION FIELD {column}_month WITH days({column})")
-    spark.sql(f"ALTER TABLE {table} WRITE ORDERED BY category, {column}")
+    else:
+        spark.sql(f"ALTER TABLE {table} REPLACE PARTITION FIELD {column}_month WITH days({column})")
+    # each day goes whole to one writer task and is sorted there: one file per day, and no
+    # sampling pass. measured faster than one sort across the month (docs/runtime_report.md)
+    spark.sql(
+        f"ALTER TABLE {table} WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED BY category, {column}"
+    )
 
 
 def main() -> None:

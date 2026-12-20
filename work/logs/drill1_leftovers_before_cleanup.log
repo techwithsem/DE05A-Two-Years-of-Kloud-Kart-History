@@ -1,0 +1,11 @@
+lake.kk.events             6 files, 6.1 mb, newest 53.4 h old, cleanable now
+    /home/jovyan/lake/warehouse/kk/events/data/event_ts_day=2026-02-01/00000-407-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+    /home/jovyan/lake/warehouse/kk/events/data/event_ts_day=2026-02-08/00001-408-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+    /home/jovyan/lake/warehouse/kk/events/data/event_ts_day=2026-02-09/00001-408-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00002.parquet
+    /home/jovyan/lake/warehouse/kk/events/data/event_ts_day=2026-02-14/00002-409-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00001.parquet
+    /home/jovyan/lake/warehouse/kk/events/data/event_ts_day=2026-02-15/00002-409-0ffb449f-53db-4834-bc15-2661f5234b5c-0-00002.parquet
+lake.kk.order_lines        none
+lake.kk.products           none
+lake.kk.promotions         none
+lake.kk.rejected_rows      none
+lake.kk.hourly_activity    none

@@ -19,7 +19,7 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 | `docs/data_findings.md` | every problem found in the raw data, ranked, with the row count table |
 | `docs/runtime_report.md` | the measurements: pandas failure, Spark runs, tuning, file layout |
 | `docs/decisions/` | the decision records (ADRs) |
-| `docs/memo_to_nana.md` | the one-page answer for Nana |
+| `docs/memo.md` | the one-page answer for Nana |
 | `docs/improvement.md` | the improvement built beyond the brief |
 | `docs/runbooks/recovery.md` | how to check, recover, re-run a month and roll back |
 | `docs/postmortems/` | write-ups of the incident drills |
@@ -107,7 +107,7 @@ docker compose --profile baseline run --rm pandas
 The same report in DuckDB, in the same container:
 
 ```powershell
-docker compose --profile baseline run --rm --entrypoint bash pandas -c "pip install -q --user duckdb && python /home/jovyan/work/baseline/duckdb_promo_report.py --data /home/jovyan/data/history --out /home/jovyan/work/logs/duckdb_report.csv"
+docker compose --profile baseline run --rm --entrypoint bash pandas -c "pip install -q --user duckdb==2.0.1 && python /home/jovyan/work/baseline/duckdb_promo_report.py --data /home/jovyan/data/history --out /home/jovyan/work/logs/duckdb_report.csv"
 ```
 
 Watch peak memory with `docker stats` in a second terminal. Exit code 137 means the
@@ -116,7 +116,8 @@ container ran out of memory.
 **Triple-volume test.** `build_history.py --copies 3` reads every export three times, each
 extra copy with its own ids. Run it with `-e KK_NAMESPACE=lake.kk3x` after `exec`, so its tables go to
 a separate namespace and `lake.kk` is not touched. The DuckDB baseline takes the same
-`--copies` option.
+`--copies` option. Give it `--spill-limit 6GB` too: DuckDB writes what does not fit in
+memory to temporary files, and with no cap they can fill the drive Docker uses.
 
 The tables Adwoa queries live in the Iceberg namespace `lake.kk`:
 

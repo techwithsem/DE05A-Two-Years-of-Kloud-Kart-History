@@ -73,7 +73,7 @@ caught it.
   double. That inflates promotions in those days, and the "usual" numbers of promotions in
   the following four weeks.
 - **What the pipeline does:** keeps one row per `event_id`. Each extra copy goes to
-  `rejected_rows` as "resent copy of an event already loaded" (see ADR 0003).
+  `rejected_rows` as "resent copy of an event already loaded" (see ADR-003).
 
 ### 6. The switch weekend has almost no activity (12 and 13 July 2025)
 
@@ -188,7 +188,7 @@ revenue. The 272,342 cancelled and 158,437 returned lines stay in the table but 
 | Zero-price `FREEGIFT` lines | Real free gifts: 11,637 lines, all with promo code `FREEGIFT`. Every zero-price line is one of them | check 13 |
 | One customer buying 20 to 200 units at a time | One reseller account (customer 100001 / C0100001): 37,063 lines. A real customer, kept | check 13 |
 | Customers in Lagos | About 6% of order lines both before (79,586) and after (186,359) the switch. A steady share, so a real market, not a data error | check 20 |
-| One product far more popular than the rest | Product 10846 has 14.4% of all events and 10043 has 11.6%. Real demand. It could slow a shuffle join (ADR 0004), but the joins are broadcast | check 15 |
+| One product far more popular than the rest | Product 10846 has 14.4% of all events and 10043 has 11.6%. Real demand. It could slow a shuffle join (ADR-004), but the joins are broadcast | check 15 |
 | Searches with no product and no price | All 6,751,325 searches have neither, by design. No other event type is ever missing a product | check 18 |
 | Products that launched part way through | 148 products launched during the history, so they have no early sales. That is expected. 32 of them show 403 orders before their catalogue launch date (up to 543 days early), so `launched_on` is wrong for those 32. The pipeline does not use `launched_on`, so no number changes | check 19 and a query |
 | 470 events dated 1 October 2026, after the last export month | Sessions that crossed midnight on 30 September. They are real events, kept in a month of their own | row counts |

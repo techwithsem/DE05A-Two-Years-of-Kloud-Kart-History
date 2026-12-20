@@ -63,21 +63,44 @@ applications.
 
 ### One month after the mid-lab change
 
-The mid-lab change (ADR 0002) adds `WRITE ORDERED BY category, event_ts`. Iceberg then
-uses range distribution: it first samples the whole month to find split points, then
-moves every row. The events step of a month went from 54 to 61 s to 92 to 100 s:
+The mid-lab change (ADR-002) first added `WRITE ORDERED BY category, event_ts`. Iceberg
+then uses range distribution: it first samples the whole month to find split points,
+then moves every row. The events step of a month went from 54 to 61 s to 92 to 100 s:
 
 | Run | Events step | Month, pipeline | End to end |
 |---|---:|---:|---:|
 | Before the change (18 Dec) | 61.2 s | 194.8 s | 3 min 47 s |
 | After the change, range distribution | 100.0 s | 239.5 s | 4 min 26 s |
 
-**Not yet tested: writes grouped by day.** Setting `write.distribution-mode` to `hash`
-after the change would send each day to one writer task with no sampling pass. That should
-win back most of the 40 s, because with daily partitions a month has about 30 groups, not
-the single group that made `hash` slow in ADR 0004. The test was due to run on 18
-December, but the laptop's disk filled during the DuckDB test before it (see triple
-volume). So the pipeline keeps range distribution, the layout that was measured.
+**Then tested: writes grouped by day.** With `hash` distribution, each day goes whole to
+one writer task and is sorted there by category and time, with no sampling pass. The rows
+inside each file are in the same order as before. November 2025, four runs on 20 December,
+alternating so that a warm disk cache or a busy moment could not favour one layout:
+
+| Run (20 Dec) | Layout | Events step | Order lines | Month, pipeline | End to end | Lab 5B at most |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | range | 114.7 s | 43.6 s | 275.7 s | 4 min 57 s | 1.5 cores |
+| 2 | by day | 107.3 s | 32.0 s | 255.9 s | 4 min 37 s | 0.3 cores |
+| 3 | range | 100.6 s | 44.2 s | 282.9 s | 5 min 3 s | 0.6 cores |
+| 4 | by day | 105.2 s | 36.1 s | 264.8 s | 4 min 45 s | 0.6 cores |
+
+- **Grouped by day was faster in both pairs, by 18 to 20 s a month, but only about 10 s
+  of that is the layout.** Writing the order lines took 32 to 36 s against 44 s. The
+  events step was the same within the noise (105 to 107 s against 101 to 115 s). The
+  rest of the gap is in steps the layout does not touch: run 3's row count took 15 s
+  longer than the other three.
+- **It writes one file per day:** 30 events files and 30 order-line files for November,
+  against 34 and 33 with range, for the same bytes (`month_2025-11_layout_files.log`).
+- **The month still matched the full rebuild:** 0 extra and 0 missing rows in all three
+  tables (`compare_2025-11_hash_by_day.log`).
+- All four runs are slower than those of 18 December because lab 5B was running on the
+  same laptop.
+
+So the pipeline now groups writes by day: `WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED
+BY category, event_ts` in `evolve_tables.py`, put on the existing tables with that same code
+on 20 December (`layout_by_day_applied.log`). The gain is small, about 10 s a month and
+one file per day instead of a few split days, and nothing measured got slower. It does
+not reach the 3-minute target.
 
 ## Adwoa's pandas script: where and why it fails
 
@@ -106,11 +129,11 @@ Peak memory is sampled every second with `docker stats` (`baseline_summary.log`)
 |---|---|---:|---:|---|
 | Today | 2 CPUs, 2 GB | 301 s (5 min 1 s) | 1,610 MiB | Finishes, 74 promotions |
 | 3 × today | 2 CPUs, 2 GB | stopped after about 6 min | 1.3 GiB, its whole limit | **Out of memory** while removing duplicate events |
-| 3 × today | 4 CPUs, 6 GB (Spark's budget) | stopped after 3 min 53 s | 5,245 MiB | **No result:** the laptop's disk filled (see triple volume) |
+| 3 × today | 4 CPUs, 6 GB (Spark's budget) | stopped after 6 min 42 s | 4,970 MiB, its 4.5 GB limit full | **Out of memory** while removing duplicate events, after writing 5.6 GB to disk (see triple volume) |
 
 DuckDB streams the files, so it finishes today's volume on the laptop where pandas
 cannot. At triple volume, the duplicate check has to remember 324 million event ids at
-once, and 2 GB is not enough.
+once, and neither 2 GB nor Spark's 6 GB is enough.
 
 This is not the same work as the Spark rebuild. DuckDB builds only the report. Spark also
 writes every clean table, the rejected rows with their reasons, the corrections audit and
@@ -136,7 +159,7 @@ duplicates. Spark wrote to a separate namespace (`KK_NAMESPACE=lake.kk3x`).
 | Tool | Machine | Time | Result |
 |---|---|---:|---|
 | DuckDB | 2 CPUs, 2 GB | about 6 min | **Out of memory** |
-| DuckDB | 4 CPUs, 6 GB | 3 min 53 s, then stopped | **No result** (the laptop's disk filled) |
+| DuckDB | 4 CPUs, 6 GB | 6 min 42 s, then stopped | **Out of memory**, after writing 5.6 GB to disk |
 | Spark pipeline, full rebuild | 4 CPUs, 6 GB | **75 min 47 s** | **Finishes, every row count balanced** |
 
 The Spark rebuild at triple volume took 3.3 times as long as at today's volume (22 min 50 s),
@@ -149,12 +172,23 @@ in memory. It slowed down but did not fail. Evidence: `run7_triple_volume_summar
 commit at that time let the pre-commit hooks rewrite the log file while the job still had it
 open. The times above come from the Spark event log and the tables' version history instead.
 
-**DuckDB with Spark's budget gave no result.** With a 4.5 GB limit and 4 threads, it
-reached 5,245 MiB of container memory. After 3 min 53 s it stopped with exit 135, a bus
-error (`baseline_duckdb_triple_6gb.log`). The cause was the laptop, not DuckDB: when
-DuckDB runs short of memory it writes temporary files, and those grew Docker's disk image
-(43.8 GB) until C: had 1.5 GB left. After that Docker could not write at all ("input/output
-error"). This is the same disk limit the runbook warns about: keep 10 GB free on C:.
+**DuckDB with Spark's budget runs out of memory too.** With a 4.5 GB memory limit,
+4 threads and at most 6 GB of temporary files (`--spill-limit 6GB`), it stopped after
+6 min 42 s while removing duplicate events: "could not allocate block of size 256.0 KiB
+(4.1 GiB/4.1 GiB used)". By then it had written 5.6 GB of temporary files, below the
+6 GB cap, and the container's memory had peaked at 4,970 MiB
+(`baseline_duckdb_triple_6gb_capped.log`, 20 December). Lab 5B was running on the same
+laptop at the time, using up to 2.6 cores. That slows the run but does not change where
+the memory ran out.
+
+A first try on 18 December gave no result at all. With no cap, DuckDB's temporary files
+grew Docker's disk image (43.8 GB) until C: had 1.5 GB left, and the run died after
+3 min 53 s with a bus error (`baseline_duckdb_triple_6gb.log`); after that Docker could not
+write at all. Hence the cap, and the runbook's rule: keep 10 GB free on C:.
+
+**Not tried:** a DuckDB version that, like the Spark job, removes duplicates a month or
+two at a time. It would need far less memory, and it is the test to run before ruling out
+one machine without Spark at this volume.
 
 ## Tuning steps
 
@@ -167,12 +201,12 @@ event log.
 |---|---|---:|---:|
 | 1 | 64 shuffle partitions, AQE on, broadcast up to 32 MB | 444.9 s | stopped |
 | 2 | + 16 MB read splits, zstd for shuffle files | 410.7 s (−8%) | stopped |
-| 3 | + uncompressed in-memory cache, `none` write distribution for events, hashed duplicate check (ADR 0004) | 201.9 s (−51%) | 25 min 52 s |
+| 3 | + uncompressed in-memory cache, `none` write distribution for events, hashed duplicate check (ADR-004) | 201.9 s (−51%) | 25 min 52 s |
 | 4 | + at most 16 tasks per month (`coalesce(16)`) | 213.2 s | **21 min 56 s** |
 | 6 | + two months per pass | 206.7 s | 22 min 50 s |
 
 - **Run 2 to run 3 changed several things at once,** so their separate effects are not
-  known. ADR 0004 measures the biggest one: with `hash` distribution, each month was
+  known. ADR-004 measures the biggest one: with `hash` distribution, each month was
   written by 1 task while 3 cores sat idle.
 - **Run 3 to run 4** targets the small-file months (July to October 2025, 96 files a day).
   June to September 2025 fell from 279.2 s to 156.5 s, about half of the 3 min 56 s
@@ -198,7 +232,7 @@ views, cart adds and purchases by day and category for the last 90 days (`layout
   larger than gzip's, and gzip takes 38% longer to write. The tables use zstd.
 - **Partitioning:** daily partitions read the fewest bytes (263 MB) because they skip 30
   whole days. They are still slower than monthly ones: at this volume a day is only about
-  3 MB, so the time goes into opening 91 small files. ADR 0002 explains the choice.
+  3 MB, so the time goes into opening 91 small files. ADR-002 explains the choice.
 
 ## Table maintenance
 
@@ -227,6 +261,8 @@ merged into daily files; older history is merged back into the monthly layout.
 - **Unused files:** none were old enough to delete. Iceberg deletes only files older than
   24 hours. An earlier version of the job asked for 60 minutes, and Iceberg refused
   (`maintain_tables_orphan_limit_error.log`). The 6 files left by the first practice drill
-  (6.1 MB, `find_leftovers.py`) become removable on 19 December.
+  (6.1 MB, `find_leftovers.py`) were deleted by the run on 20 December, after which no
+  table had any left (`maintain_tables_after_drills.log`, `drill1_leftovers_*.log`). That
+  run took 16 min 18 s, with lab 5B busy on the same laptop (up to 2.6 cores).
 - **The disk is the real limit.** The first maintenance run filled the laptop's disk and
   crashed (`maintain_tables_crash_diskfull.log`). The runbook now asks for 10 GB free.

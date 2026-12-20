@@ -1,0 +1,5 @@
+# 2026-12-20 20:24:21: partition_by_day() from work/jobs/evolve_tables.py, run on the existing tables
+lake.kk.events is already partitioned by day
+lake.kk.events: write.distribution-mode = hash, sort-order = category ASC NULLS FIRST, event_ts ASC NULLS FIRST
+lake.kk.order_lines is already partitioned by day
+lake.kk.order_lines: write.distribution-mode = hash, sort-order = category ASC NULLS FIRST, order_ts ASC NULLS FIRST

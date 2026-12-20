@@ -1,4 +1,4 @@
-# ADR 0004: Handling uneven work across tasks (skew)
+# ADR-004: Handling uneven work across tasks (skew)
 
 
 ## Context
@@ -49,7 +49,7 @@ The popular product and Black Friday:
    others.
 5. **Duplicate removal no longer groups whole rows by event id.** It counts an 8-byte
    number made from each id (`xxhash64`). Only the few repeated ids are then compared in
-   full (see ADR 0003). The large shuffle that every row went through is gone.
+   full (see ADR-003). The large shuffle that every row went through is gone.
 
 ## Alternatives rejected
 
@@ -74,9 +74,10 @@ The popular product and Black Friday:
   at most 16 tasks (`coalesce(16)`) before the checks, which caps the files per month at
   16. The `maintain_tables.py` compaction merges them further (measured in
   `docs/runtime_report.md`).
-- The mid-lab change (`WRITE ORDERED BY category, event_ts`, ADR 0002) switches events to
-  `range` distribution. That spreads a month over several tasks by sort key, so the
-  single-writer problem does not come back.
+- The mid-lab change (ADR-002) groups event writes by day
+  (`WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED BY category, event_ts`). A month then
+  has about 30 day groups to share among the writer tasks, not the single group above,
+  and its events step measured no slower than with a sort across the month.
 - **If the product list grows past 32 MB,** the join is no longer broadcast and the
   popular product can skew a shuffle join. AQE's skew handling would then split it, at the
   cost of a slower join. The first sign would be one long task in the join stage of the

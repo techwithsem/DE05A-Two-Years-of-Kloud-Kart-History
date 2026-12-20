@@ -1,0 +1,64 @@
+# started 2026-12-20 19:57:54, lab 5b cpu 3%, C: free 13 GB
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/20 19:58:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/20 19:58:07 INFO SparkContext: Running Spark version 4.1.2
+26/12/20 19:58:07 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/20 19:58:07 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/20 19:58:07 INFO ResourceUtils: ==============================================================
+26/12/20 19:58:07 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/20 19:58:07 INFO ResourceUtils: ==============================================================
+26/12/20 19:58:07 INFO SparkContext: Submitted application: compare_month
+26/12/20 19:58:08 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 19:58:08 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 19:58:08 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 19:58:08 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 19:58:08 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 19:58:09 INFO Utils: Successfully started service 'sparkDriver' on port 39869.
+26/12/20 19:58:09 INFO SparkEnv: Registering MapOutputTracker
+26/12/20 19:58:09 INFO SparkEnv: Registering BlockManagerMaster
+26/12/20 19:58:09 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/20 19:58:09 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/20 19:58:09 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/20 19:58:09 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1b52c003-edf2-4dca-8f18-d34f5fc4c334
+26/12/20 19:58:09 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/20 19:58:09 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/20 19:58:09 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/20 19:58:09 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://e1c048ffef78:39869/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797796687770
+26/12/20 19:58:09 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/20 19:58:09 INFO ResourceProfile: Limiting resource is cpu
+26/12/20 19:58:09 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/20 19:58:09 INFO SecurityManager: Changing view acls to: jovyan
+26/12/20 19:58:09 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/20 19:58:09 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/20 19:58:09 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/20 19:58:09 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 19:58:10 INFO Executor: Starting executor ID driver on host e1c048ffef78
+26/12/20 19:58:10 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/20 19:58:10 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/20 19:58:10 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/20 19:58:10 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@4b75594d for default.
+26/12/20 19:58:10 INFO Executor: Fetching spark://e1c048ffef78:39869/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797796687770
+26/12/20 19:58:10 INFO TransportClientFactory: Successfully created connection to e1c048ffef78/172.18.0.2:39869 after 62 ms (0 ms spent in bootstraps)
+26/12/20 19:58:10 INFO Utils: Fetching spark://e1c048ffef78:39869/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-05e7bd8f-8568-4fd5-a39d-c42620912b24/userFiles-f1d897f2-d166-47a6-a405-946027c1c032/fetchFileTemp3536067244189287763.tmp
+26/12/20 19:58:11 INFO Executor: Adding file:/tmp/spark-05e7bd8f-8568-4fd5-a39d-c42620912b24/userFiles-f1d897f2-d166-47a6-a405-946027c1c032/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/20 19:58:11 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44993.
+26/12/20 19:58:11 INFO NettyBlockTransferService: Server created on e1c048ffef78:44993
+26/12/20 19:58:11 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/20 19:58:11 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, e1c048ffef78, 44993, None)
+26/12/20 19:58:11 INFO BlockManagerMasterEndpoint: Registering block manager e1c048ffef78:44993 with 2.2 GiB RAM, BlockManagerId(driver, e1c048ffef78, 44993, None)
+26/12/20 19:58:11 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, e1c048ffef78, 44993, None)
+26/12/20 19:58:11 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, e1c048ffef78, 44993, None)
+26/12/20 19:58:11 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797796689978/events_1_local-1797796689978.zstd
+26/12/20 19:58:20 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/20 19:58:20 INFO SharedState: Warehouse path is 'file:/home/jovyan/work/spark-warehouse'.
+lake.kk.events           2025-11: 0 extra rows, 0 missing rows
+lake.kk.order_lines      2025-11: 0 extra rows, 0 missing rows
+lake.kk.hourly_activity  2025-11: 0 extra rows, 0 missing rows
+the reprocessed month matches the full rebuild row for row
+
+real	4m6.500s
+user	10m40.838s
+sys	1m39.848s
+exit=0
+# while it ran: lab 5b cpu at most 125%, C: free at least 13 GB

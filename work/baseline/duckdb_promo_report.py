@@ -158,6 +158,9 @@ def options() -> argparse.Namespace:
     parser.add_argument(
         "--threads", type=int, default=THREADS, help=f"cores to use (default {THREADS})"
     )
+    parser.add_argument(
+        "--spill-limit", help="most disk to use for data that does not fit in memory, e.g. 6GB"
+    )
     return parser.parse_args()
 
 
@@ -212,15 +215,17 @@ def main() -> None:
     started = time.perf_counter()
     # a private folder for data that does not fit in memory, removed at the end
     with tempfile.TemporaryDirectory(prefix="duckdb_spill_") as spill:
-        con = duckdb.connect(
-            config={
-                "memory_limit": args.memory_limit,
-                "threads": args.threads,
-                "temp_directory": spill,
-                # row order does not matter here, and keeping it costs memory
-                "preserve_insertion_order": False,
-            }
-        )
+        config: dict[str, str | bool | int | float | list[str]] = {
+            "memory_limit": args.memory_limit,
+            "threads": args.threads,
+            "temp_directory": spill,
+            # row order does not matter here, and keeping it costs memory
+            "preserve_insertion_order": False,
+        }
+        if args.spill_limit:
+            # stop with an error instead of filling the disk
+            config["max_temp_directory_size"] = args.spill_limit
+        con = duckdb.connect(config=config)
         con.execute("SET TimeZone = 'UTC'")
         register_sources(con, args.data, args.copies)
         for step, sql in STEPS.items():

@@ -5,7 +5,9 @@
   The stop was deliberate: `kill -9` on the job, the closest thing to a crash or a pulled
   plug.
 - **Evidence:** `work/logs/drill1_killed_mid_write.log`, `drill1_reprocess_output.log`,
-  `drill1_recovery_reprocess.log`, `drill1_recovery_compare.log`, `drill1_find_leftovers.log`
+  `drill1_recovery_reprocess.log`, `drill1_recovery_compare.log`, `drill1_find_leftovers.log`,
+  and for the clean-up on 20 December `drill1_leftovers_before_cleanup.log`,
+  `maintain_tables_after_drills.log`, `drill1_leftovers_after_cleanup.log`
 
 ## Summary
 
@@ -13,7 +15,7 @@ A one-month reprocess of February 2026 was killed while it was writing events. T
 never moved to a half-written version: readers stayed on the last complete one. Running
 the same command again restored the month, and it matched the last full rebuild row for
 row. The killed run left 6 unused data files (6.1 MB), which can only be deleted after
-24 hours.
+24 hours. Table maintenance deleted them on 20 December.
 
 ## Timeline (18 December, laptop time)
 
@@ -74,5 +76,7 @@ run id was missing from the "runs that finished" list.
 2. **Updated the runbook** (`docs/runbooks/recovery.md`):
    - section 2, step 2 now covers a job that stops with no error;
    - section 2, step 5 now lists the leftovers before removing them.
-3. **Still to do:** on 19 December after 14:05, run `maintain_tables.py` to delete the 6
-   files, then run `find_leftovers.py` again to confirm none are left.
+3. **Cleaned up on 20 December.** `find_leftovers.py` still listed the 6 files, by then
+   53 hours old and so cleanable. `maintain_tables.py` deleted them ("deleted 6 unused
+   files older than 24 hours" for `events`), and `find_leftovers.py` then found none in
+   any table.

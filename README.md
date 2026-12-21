@@ -13,7 +13,7 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 |---|---|
 | `work/jobs/kloudkart/` | the pipeline code, one file per job step |
 | `work/jobs/*.py` | the commands you run (listed below) |
-| `work/baseline/duckdb_promo_report.py` | the same report on one machine with DuckDB, for comparison |
+| `work/baseline/` | the same report on one machine with DuckDB, for comparison, and the image it runs in |
 | `work/tests/` | tests for the rules that decide the numbers |
 | `work/logs/` | the raw output of every timed run the docs cite; `work/logs/README.md` says which log backs which claim |
 | `docs/data_findings.md` | every problem found in the raw data, ranked, with the row count table |
@@ -24,14 +24,15 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 | `docs/runbooks/recovery.md` | how to check, recover, re-run a month and roll back |
 | `docs/postmortems/` | write-ups of the incident drills |
 | `docs/evidence/` | Spark UI evidence: run 4's stage summary from `stage_report.py`, and pictures of the history server pages behind the runtime report (run 4's stages and task times, run 7's spill) |
-| `docker-compose.yml` | the provided compose file; only its 4 mount paths were changed, to point at `resources Module 05/resources Module 05A/` |
-| `resources Module 05/resources Module 05A/` | the lab's own files, unchanged: generator, Adwoa's script, Spark settings, `.env.example` |
+| `docker-compose.yml` | the provided compose file, with two changes: its 3 mounts of the lab's files point at `resources Module 05/resources Module 05A/`, and a `duckdb` service runs the DuckDB baseline |
+| `.env.example` | the settings Docker Compose reads; copy it to `.env` |
+| `resources Module 05/resources Module 05A/` | the lab's own files, unchanged: generator, Adwoa's script, Spark settings, the original `.env.example` |
 | `.github/workflows/checks.yml` | runs every code check and every test on each push |
 
 ## Requirements
 
 - Docker Desktop with at least 10 GB of memory and 4 CPUs for its Linux VM. Spark is pinned
-  to 4 CPUs and 6 GB, and the baseline container to 2 CPUs and 2 GB.
+  to 4 CPUs and 6 GB, and the baseline containers to 2 CPUs and 2 GB.
 - **At least 15 GB free on the drive Docker uses.** The history is about 2 GB, the tables
   about 3.5 GB, and Spark's temporary files need room. Docker's disk image grows but never
   shrinks by itself, and Docker stops working when the drive fills.
@@ -39,8 +40,8 @@ Spark, 2 CPUs and 2 GB for the "laptop" baseline.
 
 ## Setup
 
-1. Copy `resources Module 05/resources Module 05A/.env.example` to `.env` in the project root. Set `COHORT` to your cohort name and `JUPYTER_TOKEN` to
-   a long random string of your own. `.env` is never committed.
+1. Copy `.env.example` to `.env`. Set `COHORT` to your cohort name and `JUPYTER_TOKEN` to a
+   long random string of your own. `.env` is never committed.
 2. Start the containers:
 
    ```powershell
@@ -90,7 +91,7 @@ Every job reads `--data` (default `/home/jovyan/data/history`). Add
 | `find_leftovers.py` | lists data files a stopped run left behind, and when they can be cleaned up |
 | `rollback_table.py --table events --tag full_build` | puts a table back on a known good version |
 | `explore_data.py` | the checks behind `docs/data_findings.md` |
-| `layout_tests.py` | writes the same events in several layouts and times Adwoa's main question on each (file count, size, compression, partitioning) |
+| `layout_tests.py` | writes the same events in several layouts (file count, size, compression, partitioning) and times Adwoa's main question on each, first run and repeat run |
 
 `stage_report.py` needs no Spark. It reads the history server after a run:
 `python work/jobs/stage_report.py --app latest --top 8 --save docs/evidence/run.json`.
@@ -104,10 +105,14 @@ Adwoa's pandas script, unchanged, in the 2 CPU / 2 GB "laptop" container. Set
 docker compose --profile baseline run --rm pandas
 ```
 
-The same report in DuckDB, in the same container:
+The same report in DuckDB, in its own container with the same 2 CPU / 2 GB limits. Its
+image is the lab image with DuckDB added (`work/baseline/Dockerfile`, with the version
+pinned in `work/baseline/requirements.txt`). Building it needs the network once; a run
+gets no network at all. The report goes to `work/logs/duckdb_report.csv`:
 
 ```powershell
-docker compose --profile baseline run --rm --entrypoint bash pandas -c "pip install -q --user duckdb==2.0.1 && python /home/jovyan/work/baseline/duckdb_promo_report.py --data /home/jovyan/data/history --out /home/jovyan/work/logs/duckdb_report.csv"
+docker compose --profile baseline build duckdb
+docker compose --profile baseline run --rm duckdb
 ```
 
 Watch peak memory with `docker stats` in a second terminal. Exit code 137 means the
@@ -117,7 +122,13 @@ container ran out of memory.
 extra copy with its own ids. Run it with `-e KK_NAMESPACE=lake.kk3x` after `exec`, so its tables go to
 a separate namespace and `lake.kk` is not touched. The DuckDB baseline takes the same
 `--copies` option. Give it `--spill-limit 6GB` too: DuckDB writes what does not fit in
-memory to temporary files, and with no cap they can fill the drive Docker uses.
+memory to temporary files, and with no cap they can fill the drive Docker uses. To give
+DuckDB Spark's budget instead of the laptop's, set `DUCKDB_CPUS=4` and `DUCKDB_MEMORY=6g`
+in `.env`, then:
+
+```powershell
+docker compose --profile baseline run --rm duckdb --data /home/jovyan/data/history --copies 3 --threads 4 --memory-limit 4500MB --spill-limit 6GB
+```
 
 The tables Adwoa queries live in the Iceberg namespace `lake.kk`:
 
@@ -133,8 +144,15 @@ The tables Adwoa queries live in the Iceberg namespace `lake.kk`:
 
 ## Tests and code checks
 
-Tests run inside the Spark container, after a one-time `pip install --user pytest`.
-The table tests use Iceberg in a temporary folder, so they never touch `lake.kk`:
+Tests run inside the Spark container. It already has Spark, so it needs only the pinned
+test tools from `work/tests/requirements.txt`, installed once:
+
+```powershell
+docker compose exec spark pip install --user -r /home/jovyan/work/tests/requirements.txt
+```
+
+Then run them. The table tests use Iceberg in a temporary folder, so they never touch
+`lake.kk`:
 
 ```powershell
 docker compose exec spark bash -c 'export PYTHONPATH=/usr/local/spark/python:$(ls /usr/local/spark/python/lib/py4j-*-src.zip):/home/jovyan/work/jobs; python -m pytest -p no:cacheprovider /home/jovyan/work/tests'
@@ -156,12 +174,12 @@ The checks are:
 - xenon, for complexity
 - detect-secrets
 - pip-audit, for known security holes in the pinned libraries:
-  `python -m pip_audit -r requirements-dev.txt -r work/tests/requirements.txt`
+  `python -m pip_audit -r requirements-dev.txt -r work/tests/requirements-ci.txt -r work/baseline/requirements.txt`
 
 On every push, GitHub runs all of these and every test (`.github/workflows/checks.yml`).
 The tests run there on Spark 4.1.2 with Iceberg 1.11 and Java 21, the versions in the lab
-image, installed from `work/tests/requirements.txt`. The run also fails if the tests cover
-less than 67% of the pipeline code (70% on 20 December). The rules that decide the numbers
+image, installed from `work/tests/requirements-ci.txt`. The run also fails if the tests
+cover less than 67% of the pipeline code; they cover 70%. The rules that decide the numbers
 (events, orders, promotions, rejected rows, Finance's corrections) and the table writes are
 tested on small made-up data. Not unit-tested: the row count check, the file reading and
 the job wiring, which the timed runs in `work/logs/` exercise on the real data.

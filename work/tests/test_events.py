@@ -1,4 +1,4 @@
-"""tests for cleaning the storefront events."""
+"""Tests for cleaning the storefront events."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -11,7 +11,7 @@ WHEN = datetime(2026, 2, 10, 20, 0)
 
 
 def old_rows(spark: SparkSession, rows: list[tuple[object, ...]]) -> DataFrame:
-    """old storefront rows: id, customer, product, type, price."""
+    """Old storefront rows: id, customer, product, type, price."""
     full = [
         (e, "S1", c, p, t, WHEN, price, "android", "Accra", "direct", None)
         for e, c, p, t, price in rows
@@ -20,7 +20,7 @@ def old_rows(spark: SparkSession, rows: list[tuple[object, ...]]) -> DataFrame:
 
 
 def new_rows(spark: SparkSession, rows: list[tuple[object, ...]]) -> DataFrame:
-    """new storefront rows: id, customer, product, type, price in pesewas."""
+    """New storefront rows: id, customer, product, type, price in pesewas."""
     full = [
         (e, "s-1", c, p, t, WHEN, price, "ios", "Tema", "google", None, "5.4.4")
         for e, c, p, t, price in rows
@@ -29,12 +29,12 @@ def new_rows(spark: SparkSession, rows: list[tuple[object, ...]]) -> DataFrame:
 
 
 def products(spark: SparkSession) -> DataFrame:
-    """one product in one category."""
+    """One product in one category."""
     return spark.createDataFrame([(10, "Fashion")], "product_id int, category string")
 
 
 def test_old_names_become_new_names(spark: SparkSession) -> None:
-    """page_view and cart_add are renamed; other names are kept."""
+    """The old names page_view and cart_add are renamed; other names are kept."""
     df = events.unify_old(
         old_rows(
             spark,
@@ -57,7 +57,7 @@ def test_new_prices_turn_into_cedis_and_zero_customer_into_null(spark: SparkSess
 
 
 def test_bad_rows_get_a_reason(spark: SparkSession) -> None:
-    """unknown types and non-search events with no product are rejected."""
+    """Unknown types and non-search events with no product are rejected."""
     df = events.with_reason(
         events.unify_new(
             new_rows(
@@ -81,7 +81,7 @@ def test_bad_rows_get_a_reason(spark: SparkSession) -> None:
 
 
 def test_resent_copies_are_kept_once_and_counted(spark: SparkSession) -> None:
-    """three copies of one event and one single event: two clean rows, two rejected records."""
+    """Three copies of one event and one single event: two clean rows, two rejected records."""
     rows: list[tuple[object, ...]] = [("ev1", 5, 10, "view", 100)] * 3
     rows.append(("ev2", 5, 10, "view", 100))
     checked = events.with_reason(events.unify_new(new_rows(spark, rows)))

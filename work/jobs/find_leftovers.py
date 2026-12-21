@@ -1,7 +1,8 @@
-"""list the data files a stopped run left behind: on disk, but used by no table version.
+"""List the data files a stopped run left behind: on disk, but used by no table version.
 
-nobody reads them, so they are only wasted space. maintain_tables.py deletes them once
-they are 24 hours old; this job shows them straight away, so a recovery can be checked.
+Nobody reads them, so they are only wasted space. The upkeep job, maintain_tables.py,
+deletes them once they are 24 hours old; this job shows them straight away, so a
+recovery can be checked.
 """
 
 import os
@@ -13,19 +14,19 @@ from pyspark.sql import SparkSession
 from kloudkart.session import get_spark
 from kloudkart.settings import CURATED_TABLES
 
-# iceberg's clean-up refuses files younger than this (see maintain_tables.py)
+# Iceberg's clean-up refuses files younger than this (see maintain_tables.py)
 CLEANUP_AFTER_HOURS = 24
 
 
 def data_folder(spark: SparkSession, table: str) -> Path:
-    """the folder that holds the table's data files."""
+    """The folder that holds the table's data files."""
     rows = spark.sql(f"DESCRIBE TABLE EXTENDED {table}").collect()
     location = next(row["data_type"] for row in rows if row["col_name"] == "Location")
     return Path(location.removeprefix("file:")) / "data"
 
 
 def leftovers(spark: SparkSession, table: str) -> list[Path]:
-    """data files under the table's folder that no version of the table lists."""
+    """Data files under the table's folder that no version of the table lists."""
     used = {
         row["file_path"].removeprefix("file:")
         for row in spark.table(f"{table}.all_files").select("file_path").distinct().collect()
@@ -41,7 +42,7 @@ def leftovers(spark: SparkSession, table: str) -> list[Path]:
 
 
 def describe(paths: list[Path]) -> str:
-    """how many files, how big, and how old the newest one is."""
+    """How many files, how big, and how old the newest one is."""
     if not paths:
         return "none"
     size_mb = sum(path.stat().st_size for path in paths) / 1_000_000
@@ -54,7 +55,7 @@ def describe(paths: list[Path]) -> str:
 
 
 def main() -> None:
-    """print the leftovers of every curated table."""
+    """Print the leftovers of every curated table."""
     spark = get_spark("find_leftovers")
     for table in CURATED_TABLES:
         found = leftovers(spark, table)

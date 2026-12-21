@@ -1,6 +1,6 @@
-"""did the last run finish? shows each table's newest versions and the run that wrote them.
+"""Did the last run finish? Shows each table's newest versions and the run that wrote them.
 
-a run that stops part way leaves no new version on the table it was writing:
+A run that stops part way leaves no new version on the table it was writing:
 a table only moves to a new version once every file of that version is written.
 """
 
@@ -14,14 +14,14 @@ from kloudkart.settings import CURATED_TABLES, PROMO_PERFORMANCE, ROW_COUNTS
 
 
 def options() -> argparse.Namespace:
-    """read how many versions to show for each table."""
+    """Read how many versions to show for each table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--last", type=int, default=5, help="newest versions to show per table")
     return parser.parse_args()
 
 
 def versions(spark: SparkSession, table: str, last: int) -> DataFrame:
-    """the newest versions of one table: when, what kind of write, and which run made it."""
+    """The newest versions of one table: when, what kind of write, and which run made it."""
     return (
         spark.table(f"{table}.snapshots")
         .select(
@@ -37,7 +37,7 @@ def versions(spark: SparkSession, table: str, last: int) -> DataFrame:
 
 
 def finished_runs(spark: SparkSession) -> DataFrame:
-    """runs that reached their last step: the row count check writes its lines at the very end."""
+    """Runs that reached their last step: the row count check writes its lines at the very end."""
     return (
         spark.table(ROW_COUNTS)
         .groupBy("run_id")
@@ -47,7 +47,7 @@ def finished_runs(spark: SparkSession) -> DataFrame:
 
 
 def main() -> None:
-    """print the version history of every table, then the runs that finished."""
+    """Print the version history of every table, then the runs that finished."""
     args = options()
     spark = get_spark("show_runs")
     for table in (*CURATED_TABLES, PROMO_PERFORMANCE):

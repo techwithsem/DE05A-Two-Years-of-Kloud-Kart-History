@@ -1,5 +1,5 @@
-# every checker runs from the local .venv, so nothing extra is downloaded.
-# run them all by hand with: .venv\Scripts\pre-commit.exe run --all-files
+# Every checker runs from the local .venv, so nothing extra is downloaded.
+# Run them all by hand with: .venv\Scripts\pre-commit.exe run --all-files
 exclude: ^(generate_history\.py|analyst_promo_report\.py|resources Module 05/.*)$
 
 repos:
@@ -36,7 +36,7 @@ repos:
         language: system
         types: [python]
       - id: xenon
-        name: xenon complexity (every function grade b or better)
+        name: xenon complexity (every function grade B or better)
         entry: ./.venv/Scripts/python.exe -m xenon --max-absolute B --max-modules A --max-average A work
         language: system
         pass_filenames: false

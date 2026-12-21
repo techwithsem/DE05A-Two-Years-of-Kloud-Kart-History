@@ -1,4 +1,4 @@
-"""tests for the two-month passes of a full rebuild and the load-test copies."""
+"""Tests for the two-month passes of a full rebuild and the load-test copies."""
 
 from datetime import date
 from pathlib import Path
@@ -12,7 +12,7 @@ from kloudkart.settings import DataPaths, Month
 
 
 def make_month_folders(root: Path, months: list[str]) -> DataPaths:
-    """an empty old storefront folder for each month, enough to list the months."""
+    """An empty old storefront folder for each month, enough to list the months."""
     for text in months:
         year, month = text.split("-")
         (root / "clickstream" / f"year={year}" / f"month={month}").mkdir(parents=True)
@@ -20,7 +20,7 @@ def make_month_folders(root: Path, months: list[str]) -> DataPaths:
 
 
 def test_a_span_covers_its_months_and_ends_after_the_last() -> None:
-    """a two-month span starting in december ends at the start of february."""
+    """A two-month span starting in December ends at the start of February."""
     span = Month(date(2025, 12, 1), span=2)
     assert span.first_days == [date(2025, 12, 1), date(2026, 1, 1)]
     assert span.next_first_day == date(2026, 2, 1)
@@ -28,7 +28,7 @@ def test_a_span_covers_its_months_and_ends_after_the_last() -> None:
 
 
 def test_a_full_rebuild_covers_every_month_once_in_pairs(tmp_path: Path) -> None:
-    """five months become three passes: two pairs and the last month on its own."""
+    """Five months become three passes: two pairs and the last month on its own."""
     months = ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01"]
     passes = Run(MagicMock(), make_month_folders(tmp_path, months)).months()
     assert [p.span for p in passes] == [2, 2, 1]
@@ -44,7 +44,7 @@ def test_a_one_month_reprocess_stays_one_month(tmp_path: Path) -> None:
 
 
 def test_a_load_test_copy_gets_new_ids_and_keeps_missing_ids_missing(spark: SparkSession) -> None:
-    """three copies triple the rows; extra copies are new events, a missing id stays missing."""
+    """Three copies triple the rows; extra copies are new events, a missing id stays missing."""
     df = spark.createDataFrame([("a",), (None,)], "event_id string")
     tripled = sources.with_copies(df, DataPaths("unused", copies=3))
     ids = sorted((row.event_id or "") for row in tripled.collect())

@@ -1,9 +1,9 @@
-"""the mid-lab change request, made on the existing tables without rebuilding history.
+"""The mid-lab change request, made on the existing tables without rebuilding history.
 
-1. finance wants every corrected line to say why: a new correction_reason column.
-2. adwoa now mostly asks about the last 90 days by day and category: new data is
-   partitioned by day and sorted by category. old files keep their monthly layout.
-both are changes to the table description only; no data file is rewritten.
+1. Finance wants every corrected line to say why: a new correction_reason column.
+2. Adwoa now mostly asks about the last 90 days by day and category: new data is
+   partitioned by day and sorted by category. Old files keep their monthly layout.
+Both are changes to the table description only; no data file is rewritten.
 """
 
 from pyspark.sql import SparkSession
@@ -17,7 +17,7 @@ _DAY_LAYOUT = {EVENTS: "event_ts", ORDER_LINES: "order_ts"}
 
 
 def add_correction_reason(spark: SparkSession) -> None:
-    """add the reason column once; old rows read it as null, which is right: never corrected."""
+    """Add the reason column once; old rows read it as null, which is right: never corrected."""
     if "correction_reason" in spark.table(ORDER_LINES).columns:
         print("correction_reason is already there")
         return
@@ -28,21 +28,21 @@ def add_correction_reason(spark: SparkSession) -> None:
 
 
 def partition_by_day(spark: SparkSession, table: str, column: str) -> None:
-    """switch new writes from monthly to daily partitions, each day sorted by category."""
+    """Switch new writes from monthly to daily partitions, each day sorted by category."""
     layout = spark.sql(f"SHOW CREATE TABLE {table}").first()
     if layout is not None and f"days({column})" in layout[0]:
         print(f"{table} is already partitioned by day")
     else:
         spark.sql(f"ALTER TABLE {table} REPLACE PARTITION FIELD {column}_month WITH days({column})")
-    # each day goes whole to one writer task and is sorted there: one file per day, and no
-    # sampling pass. measured faster than one sort across the month (docs/runtime_report.md)
+    # Each day goes whole to one writer task and is sorted there: one file per day, and no
+    # sampling pass. Measured faster than one sort across the month (docs/runtime_report.md)
     spark.sql(
         f"ALTER TABLE {table} WRITE DISTRIBUTED BY PARTITION LOCALLY ORDERED BY category, {column}"
     )
 
 
 def main() -> None:
-    """make both changes, then fill finance's reasons by re-applying the corrections."""
+    """Make both changes, then fill Finance's reasons by re-applying the corrections."""
     args = options(__doc__ or "")
     spark = get_spark("evolve_tables")
     add_correction_reason(spark)

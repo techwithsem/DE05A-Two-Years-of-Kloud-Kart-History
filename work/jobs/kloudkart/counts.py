@@ -1,4 +1,4 @@
-"""proving every raw row is accounted for: raw = clean + rejected, per source and month."""
+"""Proving every raw row is accounted for: raw = clean + rejected, per source and month."""
 
 from functools import reduce
 
@@ -16,18 +16,18 @@ from kloudkart.settings import (
 )
 
 _KINDS = ["raw_rows", "clean_rows", "rejected_rows"]
-# pivot() is typed to take mixed values, so give it a list typed that way
+# The type hints of pivot() take mixed values, so give it a list typed that way
 _PIVOT_VALUES: list[bool | float | int | str] = list(_KINDS)
 
 
 class CountsDoNotAddUpError(RuntimeError):
-    """some raw rows are neither in a clean table nor in the rejected rows."""
+    """Some raw rows are neither in a clean table nor in the rejected rows."""
 
 
 def row_counts(spark: SparkSession, paths: DataPaths, month: Month | None = None) -> DataFrame:
-    """raw, clean and rejected row counts per source and month, and whether they add up.
+    """Raw, clean and rejected row counts per source and month, and whether they add up.
 
-    for one month, only that month's raw folders and table rows are read.
+    For one month, only that month's raw folders and table rows are read.
     """
     raw_events = (
         events.unify_old(sources.old_events(spark, paths, month))
@@ -62,7 +62,7 @@ def row_counts(spark: SparkSession, paths: DataPaths, month: Month | None = None
 
 
 def fail_if_unbalanced(counts: DataFrame) -> None:
-    """stop with the exact sources and months that do not add up."""
+    """Stop with the exact sources and months that do not add up."""
     broken = counts.filter(~F.col("balanced")).collect()
     if broken:
         lines = [
@@ -74,14 +74,14 @@ def fail_if_unbalanced(counts: DataFrame) -> None:
 
 
 def _within(month: Month | None, column: str) -> Column:
-    """every row, or only one month's rows."""
+    """Every row, or only one month's rows."""
     if month is None:
         return F.lit(col=True)
     return (F.col(column) >= month.start) & (F.col(column) < month.end)
 
 
 def _count(df: DataFrame, source: str, kind: str, when: Column) -> DataFrame:
-    """row count per month for one source and one kind of count."""
+    """Row count per month for one source and one kind of count."""
     month = F.to_date(F.date_trunc("month", when)).alias("record_month")
     return (
         df.groupBy(month)
@@ -96,7 +96,7 @@ def _count(df: DataFrame, source: str, kind: str, when: Column) -> DataFrame:
 
 
 def _rejected_counts(spark: SparkSession) -> DataFrame:
-    """rejected row counts per source and month."""
+    """Rejected row counts per source and month."""
     return (
         spark.table(REJECTED_ROWS)
         .groupBy("source", "record_month")
@@ -111,7 +111,7 @@ def _rejected_counts(spark: SparkSession) -> DataFrame:
 
 
 def _correction_counts(spark: SparkSession, paths: DataPaths) -> list[DataFrame]:
-    """corrections in the list, and those whose line now carries the corrected discount."""
+    """Corrections in the list, and those whose line now carries the corrected discount."""
     raw = sources.corrections(spark, paths)
     lines = spark.table(ORDER_LINES)
     usable = corrections.usable(corrections.with_reason(raw, lines))
@@ -122,7 +122,7 @@ def _correction_counts(spark: SparkSession, paths: DataPaths) -> list[DataFrame]
 
 
 def _count_all(df: DataFrame, kind: str) -> DataFrame:
-    """one count for the whole correction list, which has no month."""
+    """One count for the whole correction list, which has no month."""
     return (
         df.groupBy()
         .count()

@@ -1,6 +1,6 @@
 # Kloud Kart history lab: one ordinary machine, no cloud.
 #
-#   cp "resources Module 05/resources Module 05A/.env.example" .env   # then set JUPYTER_TOKEN to your own value
+#   cp .env.example .env          # then set JUPYTER_TOKEN to your own value
 #   docker compose up -d          # Jupyter + Spark (local mode) + Iceberg jar
 #   docker compose logs spark     # prints the Jupyter URL
 #
@@ -9,6 +9,9 @@
 #                      then http://localhost:${HISTORY_PORT:-18080}
 # The analyst's Pandas script, under the laptop's 2 GB limit:
 #                      docker compose --profile baseline run --rm pandas
+# The same report in DuckDB, on the same laptop (build its image once, then run):
+#                      docker compose --profile baseline build duckdb
+#                      docker compose --profile baseline run --rm duckdb
 #
 # Your code, notebooks and reports live in ./work (WORK_DIR), a folder on your
 # disk. The generated history (/home/jovyan/data) and the Iceberg warehouse and
@@ -94,6 +97,27 @@ services:
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g
+
+  # The same report in DuckDB (work/baseline/duckdb_promo_report.py), on the same laptop.
+  # Its image is the lab image with DuckDB added when it is built (work/baseline/), so a
+  # run needs no network, and it gets none. DUCKDB_CPUS and DUCKDB_MEMORY change its
+  # limits, for example to Spark's 4 CPUs and 6g.
+  duckdb:
+    build:
+      context: ./work/baseline
+      args:
+        LAB_IMAGE: *image
+    profiles: ["baseline"]
+    network_mode: none
+    working_dir: /home/jovyan/work
+    volumes:
+      - ${WORK_DIR:-./work}:/home/jovyan/work
+      - kk-data:/home/jovyan/data:ro
+    entrypoint: ["python", "/home/jovyan/work/baseline/duckdb_promo_report.py"]
+    command: ["--data", "/home/jovyan/data/${BASELINE_DATASET:-history}"]
+    cpus: ${DUCKDB_CPUS:-2}
+    mem_limit: ${DUCKDB_MEMORY:-2g}
+    memswap_limit: ${DUCKDB_MEMORY:-2g}
 
   # Spark history server: the Spark UI for jobs that have finished.
   spark-history:

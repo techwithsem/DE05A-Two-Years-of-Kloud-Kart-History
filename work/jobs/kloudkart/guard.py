@@ -1,7 +1,7 @@
-"""stop the run loudly when an export does not look the way the pipeline expects.
+"""Stop the run loudly when an export does not look the way the pipeline expects.
 
-a renamed or retyped column would otherwise be read as empty values and turn
-into wrong numbers without any error. this check runs before anything is read.
+A renamed or retyped column would otherwise be read as empty values and turn
+into wrong numbers without any error. This check runs before anything is read.
 """
 
 import csv
@@ -22,11 +22,11 @@ _KNOWN_TOP_FOLDERS = {"clickstream", "orders", "reference", "corrections"}
 
 
 class ExportChangedError(RuntimeError):
-    """an export file does not match its written-down schema."""
+    """An export file does not match its written-down schema."""
 
 
 def check_exports(paths: DataPaths) -> int:
-    """check every raw file and return how many were checked."""
+    """Check every raw file and return how many were checked."""
     if not paths.exists():
         message = f"data folder {paths.root} does not exist. generate it first (see readme)."
         raise ExportChangedError(message)
@@ -39,7 +39,7 @@ def check_exports(paths: DataPaths) -> int:
 
 
 def _check_top_folders(root: Path) -> None:
-    """fail on anything unexpected dropped next to the history."""
+    """Fail on anything unexpected dropped next to the history."""
     unknown = sorted(entry.name for entry in root.iterdir() if entry.name not in _KNOWN_TOP_FOLDERS)
     if unknown:
         message = f"unexpected entries in {root}: {unknown}. stopping so nothing is misread."
@@ -47,7 +47,7 @@ def _check_top_folders(root: Path) -> None:
 
 
 def _check_events(folder: Path) -> int:
-    """check each event file against the schema of the storefront that wrote it."""
+    """Check each event file against the schema of the storefront that wrote it."""
     files = sorted(folder.rglob("*.parquet"))
     for file in files:
         place = file.parent.relative_to(folder).as_posix()
@@ -62,7 +62,7 @@ def _check_events(folder: Path) -> int:
 
 
 def _check_orders(folder: Path) -> int:
-    """check each order file against the schema of the system that exported it."""
+    """Check each order file against the schema of the system that exported it."""
     files = sorted(folder.rglob("*.parquet"))
     for file in files:
         match = _ORDER_FOLDER.fullmatch(file.parent.relative_to(folder).as_posix())
@@ -76,13 +76,13 @@ def _check_orders(folder: Path) -> int:
 
 
 def check_parquet(file: Path, expected: StructType) -> None:
-    """compare the columns stored in one parquet file with the expected ones."""
+    """Compare the columns stored in one Parquet file with the expected ones."""
     found = {field.name: str(field.type) for field in pq.read_schema(file)}
     compare_columns(file, schemas.parquet_columns(expected), found)
 
 
 def _check_csv_header(file: Path, expected: StructType) -> None:
-    """compare the header line of a csv file with the expected column names."""
+    """Compare the header line of a CSV file with the expected column names."""
     with file.open(newline="", encoding="utf-8") as handle:
         header = next(csv.reader(handle), [])
     if header != expected.fieldNames():
@@ -91,7 +91,7 @@ def _check_csv_header(file: Path, expected: StructType) -> None:
 
 
 def compare_columns(file: Path, expected: dict[str, str], found: dict[str, str]) -> None:
-    """raise a clear message naming every missing, extra or retyped column."""
+    """Raise a clear message naming every missing, extra or retyped column."""
     problems = [f"missing column {name}" for name in expected if name not in found]
     problems += [f"extra column {name}" for name in found if name not in expected]
     problems += [

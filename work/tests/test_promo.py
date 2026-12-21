@@ -1,4 +1,4 @@
-"""tests for the promotion report."""
+"""Tests for the promotion report."""
 
 from datetime import datetime, timedelta
 
@@ -10,7 +10,7 @@ START = datetime(2026, 3, 10, 20, 0)
 
 
 def event_rows(spark: SparkSession, per_hour: dict[datetime, int]) -> DataFrame:
-    """that many fashion views in each given hour."""
+    """That many fashion views in each given hour."""
     rows = [
         (f"ev{hour:%Y%m%d%H}-{n}", "view", hour + timedelta(minutes=n % 60), "Fashion")
         for hour, count in per_hour.items()
@@ -22,14 +22,14 @@ def event_rows(spark: SparkSession, per_hour: dict[datetime, int]) -> DataFrame:
 
 
 def open_all_day(per_hour: dict[datetime, int], day: datetime) -> None:
-    """one view in every other hour of that day, so the shop counts as open."""
+    """One view in every other hour of that day, so the shop counts as open."""
     midnight = day.replace(hour=0)
     for hour in range(24):
         per_hour.setdefault(midnight + timedelta(hours=hour), 1)
 
 
 def no_order_lines(spark: SparkSession) -> DataFrame:
-    """an empty order lines table."""
+    """An empty order lines table."""
     return spark.createDataFrame(
         [],
         "order_id string, status string, order_ts timestamp, category string, "
@@ -38,7 +38,7 @@ def no_order_lines(spark: SparkSession) -> DataFrame:
 
 
 def promotion(spark: SparkSession) -> DataFrame:
-    """one two-hour fashion flash sale."""
+    """One two-hour fashion flash sale."""
     return spark.createDataFrame(
         [("FS1", "Flash sale", "Fashion", 10, 20, START, START + timedelta(hours=2))],
         "promo_code string, promo_name string, category string, hero_product_id int, "
@@ -47,7 +47,7 @@ def promotion(spark: SparkSession) -> DataFrame:
 
 
 def test_hourly_activity_has_a_row_per_category_and_an_all_row(spark: SparkSession) -> None:
-    """three views in one hour appear under fashion and under all."""
+    """Three views in one hour appear under fashion and under all."""
     hourly = promo.hourly_activity(event_rows(spark, {START: 3}), no_order_lines(spark))
     found = {(r.category, r.views) for r in hourly.collect()}
     assert found == {("Fashion", 3), ("ALL", 3)}
@@ -70,14 +70,14 @@ def test_lift_compares_with_the_same_hours_on_earlier_weeks(spark: SparkSession)
 
 
 def test_a_day_with_almost_no_activity_is_not_an_ordinary_day(spark: SparkSession) -> None:
-    """an outage day (two quiet hours) is left out instead of pulling the usual down."""
+    """An outage day (two quiet hours) is left out instead of pulling the usual down."""
     per_hour = {START: 20, START + timedelta(hours=1): 10}
     open_all_day(per_hour, START)
     for weeks in range(1, 4):
         per_hour[START - timedelta(weeks=weeks)] = 5
         per_hour[START - timedelta(weeks=weeks) + timedelta(hours=1)] = 5
         open_all_day(per_hour, START - timedelta(weeks=weeks))
-    # four weeks back the shop was down: one view in each promotion hour and nothing else
+    # Four weeks back the shop was down: one view in each promotion hour and nothing else
     per_hour[START - timedelta(weeks=4)] = 1
     per_hour[START - timedelta(weeks=4) + timedelta(hours=1)] = 1
     hourly = promo.hourly_activity(event_rows(spark, per_hour), no_order_lines(spark))

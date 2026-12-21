@@ -1,8 +1,8 @@
-"""prints what the spark ui shows for one finished run: shuffle, spill and task times.
+"""Prints what the Spark UI shows for one finished run: shuffle, spill and task times.
 
-reads the spark history server, so start it first:
+Reads the Spark history server, so start it first:
     docker compose --profile history up -d spark-history
-then run it with any python (no spark needed):
+Then run it with any Python (no Spark needed):
     python work/jobs/stage_report.py --app latest --top 8 --save docs/evidence/run.json
 """
 
@@ -15,20 +15,20 @@ from pathlib import Path
 from typing import Any
 
 MB = 1024 * 1024
-# how the history server writes times (always gmt), for example 2026-12-17T13:28:01.123GMT
+# How the history server writes times (always GMT), for example 2026-12-17T13:28:01.123GMT
 STAMP = "%Y-%m-%dT%H:%M:%S.%fGMT"
 
 
 class HistoryServerError(RuntimeError):
-    """the history server could not give what was asked for."""
+    """The history server could not give what was asked for."""
 
     def __init__(self, asked_for: str) -> None:
-        """say which page or run could not be found or read."""
+        """Say which page or run could not be found or read."""
         super().__init__(f"the history server gave nothing usable for {asked_for}")
 
 
 def get_json(host: str, port: int, path: str) -> object:
-    """fetch one page of the history server's rest api and decode it."""
+    """Fetch one page of the history server's REST API and decode it."""
     connection = HTTPConnection(host, port, timeout=60)
     try:
         connection.request("GET", "/api/v1" + path)
@@ -44,7 +44,7 @@ def get_json(host: str, port: int, path: str) -> object:
 
 
 def get_list(host: str, port: int, path: str) -> list[dict[str, Any]]:
-    """a page that holds a list of records, such as runs or stages."""
+    """A page that holds a list of records, such as runs or stages."""
     page = get_json(host, port, path)
     if not isinstance(page, list):
         raise HistoryServerError(path)
@@ -52,7 +52,7 @@ def get_list(host: str, port: int, path: str) -> list[dict[str, Any]]:
 
 
 def get_record(host: str, port: int, path: str) -> dict[str, Any]:
-    """a page that holds one record, such as a stage's task summary."""
+    """A page that holds one record, such as a stage's task summary."""
     page = get_json(host, port, path)
     if not isinstance(page, dict):
         raise HistoryServerError(path)
@@ -60,7 +60,7 @@ def get_record(host: str, port: int, path: str) -> dict[str, Any]:
 
 
 def pick_app(host: str, port: int, app: str) -> dict[str, Any]:
-    """find the run by id, or the newest finished run when asked for 'latest'."""
+    """Find the run by id, or the newest finished run when asked for 'latest'."""
     apps = get_list(host, port, "/applications?status=completed&limit=50")
     if app == "latest":
         return apps[0]
@@ -71,7 +71,7 @@ def pick_app(host: str, port: int, app: str) -> dict[str, Any]:
 
 
 def task_times(host: str, port: int, app_id: str, stage: dict[str, Any]) -> list[float]:
-    """shortest, middle and longest task of one stage, in seconds."""
+    """Shortest, middle and longest task of one stage, in seconds."""
     path = (
         f"/applications/{app_id}/stages/{stage['stageId']}/{stage['attemptId']}"
         "/taskSummary?quantiles=0,0.5,1.0"
@@ -81,7 +81,7 @@ def task_times(host: str, port: int, app_id: str, stage: dict[str, Any]) -> list
 
 
 def stage_seconds(stage: dict[str, Any]) -> float:
-    """wall clock time of one stage, from its start and end stamps."""
+    """Wall clock time of one stage, from its start and end stamps."""
     if not stage.get("submissionTime") or not stage.get("completionTime"):
         return 0.0
     start = datetime.strptime(stage["submissionTime"], STAMP).replace(tzinfo=UTC)
@@ -90,7 +90,7 @@ def stage_seconds(stage: dict[str, Any]) -> float:
 
 
 def summarise(host: str, port: int, app: dict[str, Any], top: int) -> dict[str, Any]:
-    """totals for the whole run plus the slowest stages with their task spread."""
+    """Totals for the whole run plus the slowest stages with their task spread."""
     stages = get_list(host, port, f"/applications/{app['id']}/stages?status=complete")
     slowest = sorted(stages, key=stage_seconds, reverse=True)[:top]
     rows = []
@@ -123,7 +123,7 @@ def summarise(host: str, port: int, app: dict[str, Any], top: int) -> dict[str, 
 
 
 def show(report: dict[str, Any]) -> None:
-    """print the totals line and one line per slow stage."""
+    """Print the totals line and one line per slow stage."""
     print(
         f"{report['app_id']} ({report['app_name']}): {report['run_seconds']} s, "
         f"{report['stages']} stages, shuffle written {report['shuffle_write_mb']} MB, "
@@ -140,7 +140,7 @@ def show(report: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """read the arguments, build the summary, print it and maybe save it."""
+    """Read the arguments, build the summary, print it and maybe save it."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", default="latest", help="application id, or 'latest'")
     parser.add_argument("--top", type=int, default=8, help="how many slow stages to list")

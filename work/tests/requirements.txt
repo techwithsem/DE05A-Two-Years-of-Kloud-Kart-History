@@ -1,6 +1,4 @@
-# what the tests need outside the lab container (used by the github workflow).
-# versions match the lab image: spark 4.1.2 on java 21.
-pyspark==4.1.2
-pyarrow==26.0.1
+# The test tools. The lab container already has Spark, so inside it install only these:
+#   docker compose exec spark pip install --user -r /home/jovyan/work/tests/requirements.txt
 pytest==9.2.0
 pytest-cov==7.1.0

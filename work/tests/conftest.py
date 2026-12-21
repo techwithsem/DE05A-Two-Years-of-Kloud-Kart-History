@@ -1,4 +1,4 @@
-"""a small local spark session shared by every test, with iceberg in a throwaway folder."""
+"""A small local Spark session shared by every test, with Iceberg in a throwaway folder."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pyspark.sql import SparkSession
 
-# the lab image already holds the iceberg jar; anywhere else spark downloads it once
+# The lab image already holds the Iceberg jar; anywhere else Spark downloads it once
 LAB_JAR = Path("/opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar")
 ICEBERG_PACKAGE = "org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.11.0"
 WAREHOUSE_KEY = "spark.sql.catalog.lake.warehouse"
@@ -14,7 +14,7 @@ WAREHOUSE_KEY = "spark.sql.catalog.lake.warehouse"
 
 @pytest.fixture(scope="session")
 def spark(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SparkSession]:
-    """start spark once for all tests, on two threads, in utc."""
+    """Start Spark once for all tests, on two threads, in UTC."""
     warehouse = str(tmp_path_factory.mktemp("warehouse"))
     builder = (
         SparkSession.builder.master("local[2]")
@@ -27,7 +27,7 @@ def spark(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SparkSession]:
             "spark.sql.extensions",
             "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
         )
-        # the lab's catalog name, so the code runs unchanged, but in a temporary folder
+        # The lab's catalog name, so the code runs unchanged, but in a temporary folder
         .config("spark.sql.catalog.lake", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.sql.catalog.lake.type", "hadoop")
         .config(WAREHOUSE_KEY, warehouse)
@@ -37,7 +37,7 @@ def spark(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SparkSession]:
     else:
         builder = builder.config("spark.jars.packages", ICEBERG_PACKAGE)
     session = builder.getOrCreate()
-    # inside the lab container the real lake is mounted: never let a test write to it
+    # Inside the lab container the real lake is mounted: never let a test write to it
     if session.conf.get(WAREHOUSE_KEY) != warehouse:
         session.stop()
         pytest.exit("the tests are not using the temporary warehouse; stopped", returncode=1)

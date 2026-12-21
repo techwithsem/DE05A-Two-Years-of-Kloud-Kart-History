@@ -1,6 +1,6 @@
-"""move one table back to a known good version: a tag such as full_build, or a version number.
+"""Move one table back to a known good version: a tag such as full_build, or a version number.
 
-nothing is deleted: the newer versions stay in the table's history until upkeep removes
+Nothing is deleted: the newer versions stay in the table's history until upkeep removes
 them, so a rollback can itself be undone with another rollback.
 """
 
@@ -17,7 +17,7 @@ TABLE_NAMES = sorted(table.rsplit(".", 1)[1] for table in (*CURATED_TABLES, PROM
 
 
 def options() -> argparse.Namespace:
-    """read the table and the version to go back to."""
+    """Read the table and the version to go back to."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--table", required=True, choices=TABLE_NAMES)
     target = parser.add_mutually_exclusive_group(required=True)
@@ -27,14 +27,14 @@ def options() -> argparse.Namespace:
 
 
 def tagged_version(spark: SparkSession, table: str, tag: str) -> int | None:
-    """the version number a tag points to, or none when the table has no such tag."""
+    """The version number a tag points to, or none when the table has no such tag."""
     row = spark.table(f"{table}.refs").filter(F.col("name") == tag).first()
     return int(row["snapshot_id"]) if row else None
 
 
 def current_version(spark: SparkSession, table: str) -> int:
-    """the version the table shows to readers right now."""
-    # the newest line of the table's history is the version readers see
+    """The version the table shows to readers right now."""
+    # The newest line of the table's history is the version readers see
     row = spark.table(f"{table}.history").orderBy(F.desc("made_current_at")).first()
     if row is None:
         message = f"{table} has no versions yet"
@@ -43,7 +43,7 @@ def current_version(spark: SparkSession, table: str) -> int:
 
 
 def main() -> None:
-    """point the table at the chosen version and print where it was before."""
+    """Point the table at the chosen version and print where it was before."""
     args = options()
     spark = get_spark("rollback_table")
     table = f"{NAMESPACE}.{args.table}"
@@ -52,7 +52,7 @@ def main() -> None:
         spark.stop()
         sys.exit(f"{table} has no tag called {args.tag}; nothing was changed")
     before = current_version(spark, table)
-    # the table name comes from a fixed list and the version is a whole number
+    # The table name comes from a fixed list and the version is a whole number
     spark.sql(
         f"CALL lake.system.set_current_snapshot(table => '{table}', snapshot_id => {version})"
     )

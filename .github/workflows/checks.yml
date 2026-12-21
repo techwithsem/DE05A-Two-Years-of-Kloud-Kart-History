@@ -1,4 +1,4 @@
-# runs the same code checks as the local pre-commit hook, and every test, on each push.
+# Runs the same code checks as the local pre-commit hook, and every test, on each push.
 name: checks
 
 on:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   code-checks:
-    name: code checks (ruff, pylint, mypy, bandit, vulture, xenon, detect-secrets, pip-audit)
+    name: Code checks (ruff, pylint, mypy, bandit, vulture, xenon, detect-secrets, pip-audit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,20 +20,25 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: install the checkers
+          cache-dependency-path: |
+            requirements-dev.txt
+            work/tests/requirements.txt
+            work/baseline/requirements.txt
+      - name: Install the checkers
         run: python -m pip install -r requirements-dev.txt
-      - name: point the hook's windows python path at this python
-        # .pre-commit-config.yaml calls ./.venv/Scripts/python.exe (the windows venv).
-        # a link with that name lets the very same config run here, unchanged.
+      - name: Point the hook's Windows Python path at this Python
+        # .pre-commit-config.yaml calls ./.venv/Scripts/python.exe (the Windows venv).
+        # A link with that name lets the very same config run here, unchanged.
         run: mkdir -p .venv/Scripts && ln -s "$(command -v python)" .venv/Scripts/python.exe
-      - name: run every check
+      - name: Run every check
         run: python -m pre_commit run --all-files --show-diff-on-failure
-      - name: look for known security holes in the pinned libraries
-        run: python -m pip_audit -r requirements-dev.txt -r work/tests/requirements.txt
+      - name: Look for known security holes in the pinned libraries
+        run: >-
+          python -m pip_audit -r requirements-dev.txt -r work/tests/requirements-ci.txt
+          -r work/baseline/requirements.txt
 
   tests:
-    name: tests (local spark 4.1.2 with iceberg 1.11, java 21, as in the lab image)
+    name: Tests (local Spark 4.1.2 with Iceberg 1.11, Java 21, as in the lab image)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,16 +46,16 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: work/tests/requirements.txt
+          cache-dependency-path: work/tests/requirements*.txt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-      - name: install spark and the test tools
-        run: python -m pip install -r work/tests/requirements.txt
-      - name: run the tests, and fail if they cover less of the pipeline code than now
-        # the floor sits just under the 70% measured on 20 december. not covered: the row
-        # count check, file reading and job wiring, which the timed full runs exercise
+      - name: Install Spark and the test tools
+        run: python -m pip install -r work/tests/requirements-ci.txt
+      - name: Run the tests, and fail if they cover less than 67% of the pipeline code
+        # The floor sits just under the 70% the tests cover. Not covered: the row count
+        # check, file reading and job wiring, which the timed full runs exercise.
         run: >-
           python -m pytest -p no:cacheprovider -v
           --cov=kloudkart --cov-report=term-missing --cov-fail-under=67

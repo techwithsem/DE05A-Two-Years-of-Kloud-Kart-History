@@ -1,4 +1,4 @@
-"""prove a reprocessed month holds exactly the rows the full rebuild made."""
+"""Prove a reprocessed month holds exactly the rows the full rebuild made."""
 
 import sys
 
@@ -14,23 +14,23 @@ _TIME_COLUMN = {EVENTS: "event_ts", ORDER_LINES: "order_ts", HOURLY_ACTIVITY: "h
 
 
 def month_rows(df: DataFrame, column: str, month: Month) -> DataFrame:
-    """the rows of one month."""
+    """The rows of one month."""
     return df.filter((F.col(column) >= month.start) & (F.col(column) < month.end))
 
 
 def differences(spark: SparkSession, table: str, month: Month) -> tuple[int, int]:
-    """rows only in the current table, and rows only in the full-build version."""
+    """Rows only in the current table, and rows only in the full-build version."""
     column = _TIME_COLUMN[table]
     now = month_rows(spark.table(table), column, month)
     then = month_rows(spark.read.option("versionAsOf", FULL_BUILD_TAG).table(table), column, month)
-    # columns added after the full build (the mid-lab change) are left out of the comparison
+    # Columns added after the full build (the mid-lab change) are left out of the comparison
     shared = [name for name in then.columns if name in now.columns]
     now, then = now.select(shared), then.select(shared)
     return now.exceptAll(then).count(), then.exceptAll(now).count()
 
 
 def main() -> None:
-    """compare each table's month with the full build; exit with an error on any difference."""
+    """Compare each table's month with the full build; exit with an error on any difference."""
     args = options(__doc__ or "", month=True)
     spark = get_spark("compare_month")
     all_same = True

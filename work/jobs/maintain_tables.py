@@ -1,11 +1,11 @@
-"""table upkeep: merge small files, drop old versions, delete files nothing uses.
+"""Table upkeep: merge small files, drop old versions, delete files nothing uses.
 
-prints what each step changed, and file and version counts before and after.
+Prints what each step changed, and file and version counts before and after.
 
-events and order lines were moved from monthly to daily partitions (the mid-lab change).
-compaction writes into the newest layout unless told otherwise, which would turn two
-years of monthly files into thousands of tiny daily ones. so only the most recent
-months, the ones adwoa reads day by day, are merged into daily files; older history is
+Events and order lines were moved from monthly to daily partitions (the mid-lab change).
+Compaction writes into the newest layout unless told otherwise, which would turn two
+years of monthly files into thousands of tiny daily ones. So only the most recent
+months, the ones Adwoa reads day by day, are merged into daily files; older history is
 merged back into the original monthly layout.
 """
 
@@ -18,20 +18,20 @@ from pyspark.sql import functions as F
 from kloudkart.session import get_spark
 from kloudkart.settings import CURATED_TABLES, EVENTS, ORDER_LINES
 
-# the tables with daily partitions for recent data, and the time column they use
+# The tables with daily partitions for recent data, and the time column they use
 DAILY_TABLES = {EVENTS: "event_ts", ORDER_LINES: "order_ts"}
-# adwoa reads the last 90 days by day; whole months from before that stay monthly
+# Adwoa reads the last 90 days by day; whole months from before that stay monthly
 RECENT_DAYS = 90
-# every table was created with monthly partitions (or none), its first layout
+# Every table was created with monthly partitions (or none), its first layout
 FIRST_LAYOUT = "0"
 
-# a running job's new files look unused until it commits; never delete anything that young.
-# iceberg's remove_orphan_files procedure refuses anything under 24 hours itself.
+# A running job's new files look unused until it commits; never delete anything that young.
+# Iceberg's remove_orphan_files procedure refuses anything under 24 hours itself.
 SAFE_ORPHAN_MINUTES = 24 * 60
 
 
 def options() -> argparse.Namespace:
-    """read the options of this job."""
+    """Read the options of this job."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep-versions", type=int, default=5, help="newest versions to keep")
     parser.add_argument(
@@ -47,7 +47,7 @@ def options() -> argparse.Namespace:
 
 
 def table_state(spark: SparkSession, table: str) -> str:
-    """data files, their average size, and how many versions the table keeps."""
+    """Data files, their average size, and how many versions the table keeps."""
     files = spark.table(f"{table}.files").agg(
         F.count("*").alias("n"), F.avg("file_size_in_bytes").alias("size")
     )
@@ -59,7 +59,7 @@ def table_state(spark: SparkSession, table: str) -> str:
 
 
 def recent_start(spark: SparkSession, table: str, column: str) -> datetime | None:
-    """the first day of the month that holds the table's last 90 days, or none if empty."""
+    """The first day of the month that holds the table's last 90 days, or none if empty."""
     latest = spark.table(table).agg(F.max(column)).first()
     if latest is None or latest[0] is None:
         return None
@@ -68,8 +68,8 @@ def recent_start(spark: SparkSession, table: str, column: str) -> datetime | Non
 
 
 def compact(spark: SparkSession, table: str) -> list[str]:
-    """merge small files; for daily tables, keep older months in the monthly layout."""
-    # the procedures need the full name (lake.kk.events): without it, kk is read as a catalog
+    """Merge small files; for daily tables, keep older months in the monthly layout."""
+    # The procedures need the full name (lake.kk.events): without it, kk is read as a catalog
     calls = [f"table => '{table}'"]
     column = DAILY_TABLES.get(table)
     start = recent_start(spark, table, column) if column else None
@@ -94,7 +94,7 @@ def compact(spark: SparkSession, table: str) -> list[str]:
 
 
 def upkeep(spark: SparkSession, table: str, args: argparse.Namespace) -> list[str]:
-    """run the three procedures on one table and say what each one did."""
+    """Run the three procedures on one table and say what each one did."""
     now = datetime.now(tz=UTC)
     orphan_limit = now - timedelta(minutes=args.orphan_minutes)
     done = compact(spark, table)
@@ -113,7 +113,7 @@ def upkeep(spark: SparkSession, table: str, args: argparse.Namespace) -> list[st
 
 
 def main() -> None:
-    """tidy every curated table and show the state before and after."""
+    """Tidy every curated table and show the state before and after."""
     args = options()
     spark = get_spark("maintain_tables")
     for table in CURATED_TABLES:

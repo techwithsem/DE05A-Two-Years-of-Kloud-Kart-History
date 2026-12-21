@@ -1,41 +1,38 @@
-# settings for the code checkers. the code itself runs inside the lab container
-# (python 3.13, spark 4.1), so every checker judges it as python 3.13.
+# Settings for the code checkers. The code itself runs inside the lab container
+# (Python 3.13, Spark 4.1), so every checker judges it as Python 3.13.
 
 [project]
 name = "kloudkart-history"
 version = "1.0.0"
-description = "two years of kloud kart history, cleaned into iceberg tables with spark"
+description = "Two years of Kloud Kart history, cleaned into Iceberg tables with Spark"
 requires-python = ">=3.13"
 
 [tool.ruff]
 line-length = 100
 target-version = "py313"
 src = ["work/jobs", "work"]
-# provided by the course and kept exactly as given
+# Provided by the course and kept exactly as given
 extend-exclude = ["generate_history.py", "analyst_promo_report.py", "resources Module 05"]
 
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "COM812",  # clashes with the ruff formatter
-    "D203",    # clashes with d211
-    "D213",    # clashes with d212
-    "D400",    # docstrings are plain lower-case sentences by house rule
-    "D415",    # same as d400
-    "D403",    # docstrings start in lower case by house rule
-    "TD002",   # no todo markers are used
-    "TD003",   # no todo markers are used
-    "T201",    # jobs print progress on purpose
-    "CPY001",  # a lab project carries no copyright header
-    "N812",    # "functions as F" is the standard pyspark import
+    "COM812",  # Clashes with the ruff formatter
+    "D203",    # Clashes with D211
+    "D213",    # Clashes with D212
+    "TD002",   # No TODO markers are used
+    "TD003",   # No TODO markers are used
+    "T201",    # Jobs print progress on purpose
+    "CPY001",  # A lab project carries no copyright header
+    "N812",    # "functions as F" is the standard PySpark import
 ]
 
 [tool.ruff.lint.flake8-import-conventions.extend-aliases]
 "pyspark.sql.functions" = "F"
 
 [tool.ruff.lint.per-file-ignores]
-# test data copies the exports, whose times carry no timezone (dtz001); test sql names
-# only the test's own tables (s608); the session test starts python itself (s603)
+# Test data copies the exports, whose times carry no timezone (DTZ001); test SQL names
+# only the test's own tables (S608); the session test starts Python itself (S603).
 "work/tests/**" = ["S101", "PLR2004", "INP001", "DTZ001", "S608", "S603"]
 "work/jobs/*.py" = ["INP001"]
 "work/baseline/*.py" = ["INP001"]
@@ -49,7 +46,7 @@ quote-style = "double"
 [tool.pylint.main]
 py-version = "3.13"
 source-roots = ["work/jobs"]
-# lets pylint find the kloudkart package even when it checks only the changed files
+# Lets pylint find the kloudkart package even when it checks only the changed files
 init-hook = "import sys; sys.path.insert(0, 'work/jobs')"
 ignore-paths = ["^generate_history.py$", "^analyst_promo_report.py$", "^resources Module 05/.*$"]
 fail-under = 10.0
@@ -69,7 +66,7 @@ python_version = "3.13"
 strict = true
 mypy_path = "work/jobs"
 explicit_package_bases = true
-# every script runs inside the linux containers, so check against linux
+# Every script runs inside the Linux containers, so check against Linux
 platform = "linux"
 exclude = ["generate_history\\.py$", "analyst_promo_report\\.py$", "resources Module 05/"]
 
@@ -80,7 +77,7 @@ ignore_missing_imports = true
 [tool.bandit]
 exclude_dirs = ["work/tests", "resources Module 05", ".venv"]
 
-# pytest checks results with assert, so allow it in the test files only
+# Tests check results with assert, so allow it in the test files only
 [tool.bandit.assert_used]
 skips = ["*/test_*.py", "*/conftest.py"]
 
@@ -93,7 +90,7 @@ testpaths = ["work/tests"]
 pythonpath = ["work/jobs"]
 
 [tool.coverage.run]
-# the session test starts python itself, so measure that python too
+# The session test starts Python itself, so measure that Python too
 patch = ["subprocess"]
-# spark's own python workers inherit that, and they import none of the pipeline code
+# Spark's own Python workers inherit that, and they import none of the pipeline code
 disable_warnings = ["module-not-imported", "no-data-collected"]

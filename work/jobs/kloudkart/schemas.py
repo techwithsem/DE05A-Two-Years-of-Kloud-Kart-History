@@ -1,4 +1,4 @@
-"""the written-down schema of every raw source, so nothing is ever guessed."""
+"""The written-down schema of every raw source, so nothing is ever guessed."""
 
 from pyspark.sql.types import (
     DataType,
@@ -18,7 +18,7 @@ MONEY = DecimalType(12, 2)
 
 
 def _fields(*pairs: tuple[str, DataType]) -> list[StructField]:
-    """turn (name, type) pairs into nullable spark fields."""
+    """Turn (name, type) pairs into nullable Spark fields."""
     return [StructField(name, kind, nullable=True) for name, kind in pairs]
 
 
@@ -36,7 +36,7 @@ _EVENT_END = (
     ("order_id", StringType()),
 )
 
-# old storefront: time with no timezone, price in cedis, filed by month of arrival
+# Old storefront: time with no timezone, price in cedis, filed by month of arrival
 OLD_EVENTS = StructType(
     _fields(
         *_EVENT_START,
@@ -46,7 +46,7 @@ OLD_EVENTS = StructType(
     )
 )
 
-# new storefront: time in utc, price in pesewas, an app version, filed by day of arrival
+# New storefront: time in UTC, price in pesewas, an app version, filed by day of arrival
 NEW_EVENTS = StructType(
     _fields(
         *_EVENT_START,
@@ -71,10 +71,10 @@ _ORDER_END = (
     ("exported_at", TimestampNTZType()),
 )
 
-# old order system: customer_id is a number
+# Old order system: customer_id is a number
 OLD_ORDERS = StructType(_fields(*_ORDER_START, ("customer_id", LongType()), *_ORDER_END))
 
-# new order system: customer_id is text such as c0012345
+# New order system: customer_id is text such as C0012345
 NEW_ORDERS = StructType(_fields(*_ORDER_START, ("customer_id", StringType()), *_ORDER_END))
 
 PRODUCTS = StructType(
@@ -111,12 +111,12 @@ CORRECTIONS = StructType(
     )
 )
 
-# folder names spark reads as columns, typed here so they are not guessed either
+# Folder names Spark reads as columns, typed here so they are not guessed either
 OLD_EVENT_FOLDERS = StructType(_fields(("year", IntegerType()), ("month", IntegerType())))
 NEW_EVENT_FOLDERS = StructType(_fields(("ingest_date", DateType())))
 ORDER_FOLDERS = StructType(_fields(("export_date", DateType())))
 
-# how each spark type is written inside a parquet file, used by the export guard
+# How each Spark type is written inside a Parquet file, used by the export guard
 _PARQUET_NAMES = {
     "string": "string",
     "bigint": "int64",
@@ -130,10 +130,10 @@ _PARQUET_NAMES = {
 
 
 def parquet_columns(schema: StructType) -> dict[str, str]:
-    """the column names and parquet types a file with this schema must have."""
+    """The column names and Parquet types a file with this schema must have."""
     return {field.name: _PARQUET_NAMES[field.dataType.simpleString()] for field in schema}
 
 
 def with_folders(schema: StructType, folders: StructType) -> StructType:
-    """add the typed folder columns to a file schema."""
+    """Add the typed folder columns to a file schema."""
     return StructType(schema.fields + folders.fields)

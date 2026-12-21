@@ -1,4 +1,4 @@
-"""tests for the shared helpers: rejected rows, the count check, promotions and options."""
+"""Tests for the shared helpers: rejected rows, the count check, promotions and options."""
 
 from datetime import date
 
@@ -11,7 +11,7 @@ from kloudkart.settings import DEFAULT_DATA_ROOT, Month
 
 
 def count_rows(spark: SparkSession, raw: int, clean: int, rejected: int) -> DataFrame:
-    """one line of the count table, shaped like row_counts gives it."""
+    """One line of the count table, shaped like row_counts gives it."""
     df = spark.createDataFrame(
         [("events", date(2025, 11, 1), raw, clean, rejected)],
         "source string, record_month date, raw_rows long, clean_rows long, rejected_rows long",
@@ -22,7 +22,7 @@ def count_rows(spark: SparkSession, raw: int, clean: int, rejected: int) -> Data
 
 
 def promotion_rows(spark: SparkSession, starts: str, ends: str) -> DataFrame:
-    """one promotion as the raw calendar holds it."""
+    """One promotion as the raw calendar holds it."""
     return spark.createDataFrame(
         [("FS1", "flash sale", "Fashion", 9001, 20, starts, ends)],
         "promo_code string, promo_name string, category string, hero_product_id int, "
@@ -31,7 +31,7 @@ def promotion_rows(spark: SparkSession, starts: str, ends: str) -> DataFrame:
 
 
 def test_the_first_broken_rule_gives_the_reason(spark: SparkSession) -> None:
-    """a row that breaks two rules is rejected for the first one; a good row gets no reason."""
+    """A row that breaks two rules is rejected for the first one; a good row gets no reason."""
     df = spark.createDataFrame([(-1, None), (-1, "x"), (5, "x")], "price int, name string")
     reason = rejects.first_failed_rule(
         [(F.col("name").isNull(), "no name"), (F.col("price") < 0, "negative price")]
@@ -41,7 +41,7 @@ def test_the_first_broken_rule_gives_the_reason(spark: SparkSession) -> None:
 
 
 def test_a_rejected_row_keeps_its_source_key_and_month(spark: SparkSession) -> None:
-    """rejected rows all share one shape, filed under the month the row belongs to."""
+    """Rejected rows all share one shape, filed under the month the row belongs to."""
     df = spark.createDataFrame(
         [("ev1", "2025-11-28 10:15:00", "duplicate")],
         "event_id string, ts string, reason string",
@@ -57,18 +57,18 @@ def test_a_rejected_row_keeps_its_source_key_and_month(spark: SparkSession) -> N
 
 
 def test_balanced_counts_pass(spark: SparkSession) -> None:
-    """raw = clean + rejected raises nothing."""
+    """Raw = clean + rejected raises nothing."""
     counts.fail_if_unbalanced(count_rows(spark, raw=10, clean=8, rejected=2))
 
 
 def test_unbalanced_counts_stop_with_the_month_and_numbers(spark: SparkSession) -> None:
-    """a row missing from both tables stops the run and names where."""
+    """A row missing from both tables stops the run and names where."""
     with pytest.raises(counts.CountsDoNotAddUpError, match=r"events 2025-11-01: raw 10 != clean 8"):
         counts.fail_if_unbalanced(count_rows(spark, raw=10, clean=8, rejected=1))
 
 
 def test_promotion_times_become_timestamps(spark: SparkSession) -> None:
-    """local times are read as utc timestamps, since ghana keeps utc all year."""
+    """Local times are read as UTC timestamps, since Ghana keeps UTC all year."""
     promos = reference.promotions(
         promotion_rows(spark, "2026-03-10 20:00:00", "2026-03-10 22:00:00")
     )
@@ -88,14 +88,14 @@ def test_promotion_times_become_timestamps(spark: SparkSession) -> None:
 def test_a_promotion_off_the_hour_or_backwards_stops_the_run(
     spark: SparkSession, starts: str, ends: str
 ) -> None:
-    """the report counts whole hours, so a half-hour start or an end before the start is refused."""
+    """The report counts whole hours, so a half-hour start or an end before the start is refused."""
     promos = reference.promotions(promotion_rows(spark, starts, ends))
     with pytest.raises(ValueError, match="1 promotions"):
         reference.check_promotions(promos)
 
 
 def test_options_default_to_the_full_history(monkeypatch: pytest.MonkeyPatch) -> None:
-    """with no options a job reads the full history, once."""
+    """With no options a job reads the full history, once."""
     monkeypatch.setattr("sys.argv", ["build_history.py"])
     args = cli.options("test", load_test=True)
     assert (args.data, args.copies) == (DEFAULT_DATA_ROOT, 1)
@@ -109,7 +109,7 @@ def test_month_option_is_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_month_option_is_required_when_the_job_needs_it(monkeypatch: pytest.MonkeyPatch) -> None:
-    """a month job without --month stops instead of guessing."""
+    """A month job without --month stops instead of guessing."""
     monkeypatch.setattr("sys.argv", ["reprocess_month.py"])
     with pytest.raises(SystemExit):
         cli.options("test", month=True)

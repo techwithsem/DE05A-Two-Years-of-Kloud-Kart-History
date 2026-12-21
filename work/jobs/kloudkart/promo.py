@@ -1,6 +1,6 @@
-"""what each promotion did, compared with the same hours on ordinary days.
+"""What each promotion did, compared with the same hours on ordinary days.
 
-every promotion starts and ends on the hour, so all the work is done on small
+Every promotion starts and ends on the hour, so all the work is done on small
 hourly summaries instead of on the raw events and order lines.
 """
 
@@ -17,7 +17,7 @@ _HOUR_KEY = ["hour_start", "category"]
 
 
 def hourly_activity(events: DataFrame, order_lines: DataFrame) -> DataFrame:
-    """views, cart adds, purchases, orders and revenue per hour, per category and overall."""
+    """Views, cart adds, purchases, orders and revenue per hour, per category and overall."""
     event_hours = _per_hour(
         events,
         F.date_trunc("hour", "event_ts"),
@@ -42,7 +42,7 @@ def hourly_activity(events: DataFrame, order_lines: DataFrame) -> DataFrame:
 
 
 def performance(hourly: DataFrame, promotions: DataFrame) -> DataFrame:
-    """one row per promotion: its numbers, the usual numbers, and the lift."""
+    """One row per promotion: its numbers, the usual numbers, and the lift."""
     cells = _promotion_hours(promotions)
     usable = _usable_days(hourly, cells)
     compared = cells.join(usable, "activity_date", "left").filter(
@@ -72,7 +72,7 @@ def performance(hourly: DataFrame, promotions: DataFrame) -> DataFrame:
 
 
 def _per_hour(df: DataFrame, hour: Column, sums: list[Column]) -> DataFrame:
-    """sum per hour and category, plus an all-categories row for each hour."""
+    """Sum per hour and category, plus an all-categories row for each hour."""
     grouped = (
         df.withColumn("hour_start", hour)
         .rollup("hour_start", "category")
@@ -89,7 +89,7 @@ def _per_hour(df: DataFrame, hour: Column, sums: list[Column]) -> DataFrame:
 
 
 def _promotion_hours(promotions: DataFrame) -> DataFrame:
-    """every promotion hour, and the same hour 1 to 4 weeks earlier."""
+    """Every promotion hour, and the same hour 1 to 4 weeks earlier."""
     one_hour = F.expr("INTERVAL 1 HOUR")
     hours = promotions.select(
         "promo_code",
@@ -108,8 +108,8 @@ def _promotion_hours(promotions: DataFrame) -> DataFrame:
 
 
 def _usable_days(hourly: DataFrame, cells: DataFrame) -> DataFrame:
-    """days fit to compare with: the shop was open and no promotion was running."""
-    # the platform switch weekend (12-13 july 2025) had activity in one hour a day; counting
+    """Days fit to compare with: the shop was open and no promotion was running."""
+    # The platform switch weekend (12-13 July 2025) had activity in one hour a day; counting
     # it as an ordinary day would drag the usual numbers down and inflate the lift
     open_days = (
         hourly.filter(F.col("category") == ALL_CATEGORIES)
@@ -125,6 +125,6 @@ def _usable_days(hourly: DataFrame, cells: DataFrame) -> DataFrame:
 
 
 def _lift(name: str) -> Column:
-    """how much higher the promotion was than usual, in percent."""
+    """How much higher the promotion was than usual, in percent."""
     usual = F.col(f"usual_{name}")
     return F.round(F.try_divide(F.col(name) - usual, usual) * 100, 1)

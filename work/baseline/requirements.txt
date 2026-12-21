@@ -1,0 +1,3 @@
+# What the DuckDB baseline adds to the lab image. It is installed when the image is
+# built (work/baseline/Dockerfile), so a run needs no network.
+duckdb==2.0.1

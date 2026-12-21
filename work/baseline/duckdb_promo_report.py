@@ -1,8 +1,8 @@
-"""the cheaper alternative: nana's promotion report on one machine with duckdb.
+"""The cheaper alternative: Nana's promotion report on one machine with DuckDB.
 
-it applies the same fixes as the spark pipeline (event names, resent copies,
-latest export, the app clock, finance's corrections) and compares each promotion
-with the same hours on ordinary days. it runs in the 2 gb "laptop" container.
+It applies the same fixes as the Spark pipeline (event names, resent copies,
+latest export, the app clock, Finance's corrections) and compares each promotion
+with the same hours on ordinary days. It runs in the 2 GB "laptop" container.
 """
 
 import argparse
@@ -13,13 +13,13 @@ from pathlib import Path
 
 import duckdb
 
-# what the laptop container allows: 2 gb in all, so leave room for python itself
+# What the laptop container allows: 2 GB in all, so leave room for Python itself
 MEMORY_LIMIT = "1500MB"
 THREADS = 2
-# the most memory the container has used since it started, kept by linux
+# The most memory the container has used since it started, kept by Linux
 MEMORY_PEAK = Path("/sys/fs/cgroup/memory.peak")
 
-# the cleaning and the report, as one series of sql steps over the raw exports
+# The cleaning and the report, as one series of SQL steps over the raw exports
 STEPS = {
     "events": """
         CREATE TEMP VIEW events AS
@@ -143,7 +143,7 @@ STEPS = {
 
 
 def options() -> argparse.Namespace:
-    """read the data folder and where to write the report."""
+    """Read the data folder and where to write the report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default="/home/jovyan/data/history")
     parser.add_argument("--out", default="/home/jovyan/work/logs/duckdb_report.csv")
@@ -167,7 +167,7 @@ def options() -> argparse.Namespace:
 def with_copies(
     relation: duckdb.DuckDBPyRelation, copies: int, id_column: str
 ) -> duckdb.DuckDBPyRelation:
-    """the rows once, or for a load test once per copy, each extra copy with new ids."""
+    """The rows once, or for a load test once per copy, each extra copy with new ids."""
     every = relation
     for copy in range(2, copies + 1):
         renamed = relation.project(f"* REPLACE ({id_column} || '~{copy}' AS {id_column})")
@@ -176,12 +176,12 @@ def with_copies(
 
 
 def register_sources(con: duckdb.DuckDBPyConnection, root: str, copies: int) -> None:
-    """name each raw export so the sql steps can use it."""
+    """Name each raw export so the SQL steps can use it."""
     old = con.read_parquet(f"{root}/clickstream/year=*/month=*/*.parquet")
     with_copies(old, copies, "event_id").create_view("old_events")
     new = con.read_parquet(f"{root}/clickstream/ingest_date=*/*.parquet")
     with_copies(new, copies, "event_id").create_view("new_events")
-    # the two order systems typed customer_id differently; read them together by name
+    # The two order systems typed customer_id differently; read them together by name
     orders = con.read_parquet(f"{root}/orders/export_date=*/*.parquet", union_by_name=True)
     with_copies(orders, copies, "order_id").create_view("raw_orders")
     con.read_parquet(f"{root}/reference/products.parquet").create_view("products")
@@ -190,7 +190,7 @@ def register_sources(con: duckdb.DuckDBPyConnection, root: str, copies: int) -> 
 
 
 def save(con: duckdb.DuckDBPyConnection, out: str) -> int:
-    """write the report to a csv file and return how many promotions it holds."""
+    """Write the report to a CSV file and return how many promotions it holds."""
     result = con.execute("SELECT * FROM report")
     names = [column[0] for column in result.description]
     rows = result.fetchall()
@@ -203,27 +203,27 @@ def save(con: duckdb.DuckDBPyConnection, out: str) -> int:
 
 
 def peak_memory_mb() -> str:
-    """the container's peak memory in mb, or a note when linux does not report it."""
+    """The container's peak memory in MB, or a note when Linux does not report it."""
     if not MEMORY_PEAK.exists():
         return "not reported"
     return f"{int(MEMORY_PEAK.read_text(encoding='utf-8')) / 1024 / 1024:.0f} mb"
 
 
 def main() -> None:
-    """run every step, timing each, then print the peak memory used."""
+    """Run every step, timing each, then print the peak memory used."""
     args = options()
     started = time.perf_counter()
-    # a private folder for data that does not fit in memory, removed at the end
+    # A private folder for data that does not fit in memory, removed at the end
     with tempfile.TemporaryDirectory(prefix="duckdb_spill_") as spill:
         config: dict[str, str | bool | int | float | list[str]] = {
             "memory_limit": args.memory_limit,
             "threads": args.threads,
             "temp_directory": spill,
-            # row order does not matter here, and keeping it costs memory
+            # Row order does not matter here, and keeping it costs memory
             "preserve_insertion_order": False,
         }
         if args.spill_limit:
-            # stop with an error instead of filling the disk
+            # Stop with an error instead of filling the disk
             config["max_temp_directory_size"] = args.spill_limit
         con = duckdb.connect(config=config)
         con.execute("SET TimeZone = 'UTC'")

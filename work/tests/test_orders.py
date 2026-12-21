@@ -1,4 +1,4 @@
-"""tests for cleaning the order lines and applying finance's corrections."""
+"""Tests for cleaning the order lines and applying Finance's corrections."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -12,7 +12,7 @@ NO_DISCOUNT = Decimal("0.00")
 
 
 def line(order_id: str, channel: str, when: datetime, exported: datetime) -> tuple[object, ...]:
-    """one order line of two units at 100 cedis, in the column order of the export."""
+    """One order line of two units at 100 cedis, in the column order of the export."""
     return (
         order_id,
         1,
@@ -32,26 +32,26 @@ def line(order_id: str, channel: str, when: datetime, exported: datetime) -> tup
 def new_export(
     spark: SparkSession, lines: list[tuple[object, ...]], export_date: date
 ) -> DataFrame:
-    """lines as the new order system exports them, with a text customer id."""
+    """Lines as the new order system exports them, with a text customer id."""
     schema = schemas.with_folders(schemas.NEW_ORDERS, schemas.ORDER_FOLDERS)
     rows = [(*row[:2], "C0000042", *row[2:], export_date) for row in lines]
     return spark.createDataFrame(rows, schema)
 
 
 def empty_old_export(spark: SparkSession) -> DataFrame:
-    """no lines from the old order system."""
+    """No lines from the old order system."""
     return spark.createDataFrame(
         [], schemas.with_folders(schemas.OLD_ORDERS, schemas.ORDER_FOLDERS)
     )
 
 
 def unified(spark: SparkSession, lines: list[tuple[object, ...]]) -> DataFrame:
-    """lines through the shared unify step."""
+    """Lines through the shared unify step."""
     return orders.unify(empty_old_export(spark), new_export(spark, lines, date(2026, 1, 2)))
 
 
 def test_app_orders_in_the_shifted_period_lose_one_hour(spark: SparkSession) -> None:
-    """only app orders between the first and last shifted day are moved back."""
+    """Only app orders between the first and last shifted day are moved back."""
     exported = datetime(2026, 1, 2, 2, 15)
     df = unified(
         spark,
@@ -66,14 +66,14 @@ def test_app_orders_in_the_shifted_period_lose_one_hour(spark: SparkSession) -> 
 
 
 def test_text_customer_ids_become_numbers(spark: SparkSession) -> None:
-    """c0000042 is customer 42."""
+    """A text customer id such as C0000042 becomes the number 42."""
     row = unified(spark, [line("KK-1", "web", datetime(2025, 9, 1), datetime(2025, 10, 2))]).first()
     assert row is not None
     assert row.customer_id == 42
 
 
 def test_the_latest_export_of_a_line_wins(spark: SparkSession) -> None:
-    """a line exported twice keeps the newer copy; the older one is rejected."""
+    """A line exported twice keeps the newer copy; the older one is rejected."""
     when = datetime(2025, 11, 20, 10, 0)
     lines = [
         line("KK-1", "web", when, datetime(2025, 12, 2)),
@@ -89,7 +89,7 @@ def test_the_latest_export_of_a_line_wins(spark: SparkSession) -> None:
 
 
 def test_awkward_corrections_are_left_out_with_a_reason(spark: SparkSession) -> None:
-    """repeated rows, missing lines, conflicting and impossible amounts."""
+    """Repeated rows, missing lines, conflicting and impossible amounts."""
     lines = unified(
         spark,
         [

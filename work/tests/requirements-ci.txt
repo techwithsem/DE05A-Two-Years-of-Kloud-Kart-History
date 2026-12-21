@@ -1,0 +1,5 @@
+# Everything the tests need outside the lab container (the GitHub workflow): the test
+# tools, plus Spark 4.1.2 as in the lab image. Spark also needs Java 21.
+-r requirements.txt
+pyspark==4.1.2
+pyarrow==26.0.1

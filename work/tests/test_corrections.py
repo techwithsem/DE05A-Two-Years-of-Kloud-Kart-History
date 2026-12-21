@@ -1,4 +1,4 @@
-"""tests for writing finance's corrections into the order lines, and reading their effect."""
+"""Tests for writing Finance's corrections into the order lines, and reading their effect."""
 
 from collections.abc import Iterator
 from decimal import Decimal
@@ -21,7 +21,7 @@ FIXES = (
 
 @pytest.fixture(name="order_lines")
 def fixture_order_lines(spark: SparkSession) -> Iterator[str]:
-    """two order lines of one promotion, in a table dropped again after the test."""
+    """Two order lines of one promotion, in a table dropped again after the test."""
     tables.ensure_namespace(spark)
     rows = [
         ("o1", 1, "P1", Decimal("5.00"), Decimal("95.00")),
@@ -33,13 +33,13 @@ def fixture_order_lines(spark: SparkSession) -> Iterator[str]:
 
 
 def fix_first_line(spark: SparkSession) -> DataFrame:
-    """one usable correction: line o1/1 gets a 10 cedi discount, so 90 cedis of revenue."""
+    """One usable correction: line o1/1 gets a 10 cedi discount, so 90 cedis of revenue."""
     rows = [("o1", 1, Decimal("10.00"), "wrong promo code", Decimal("90.00"))]
     return spark.createDataFrame(rows, FIXES)
 
 
 def test_a_correction_changes_its_line_once(spark: SparkSession, order_lines: str) -> None:
-    """the corrected line gets the new numbers; the other line and a second run change nothing."""
+    """The corrected line gets the new numbers; the other line and a second run change nothing."""
     corrections.apply(spark, fix_first_line(spark))
     corrections.apply(spark, fix_first_line(spark))
     found = {
@@ -55,7 +55,7 @@ def test_a_correction_changes_its_line_once(spark: SparkSession, order_lines: st
 def test_the_reason_is_kept_once_the_table_has_the_column(
     spark: SparkSession, order_lines: str
 ) -> None:
-    """after the mid-lab change, each corrected line says why; the others stay empty."""
+    """After the mid-lab change, each corrected line says why; the others stay empty."""
     spark.sql(f"ALTER TABLE {order_lines} ADD COLUMNS (correction_reason string)")
     corrections.apply(spark, fix_first_line(spark))
     found = {
@@ -65,7 +65,7 @@ def test_the_reason_is_kept_once_the_table_has_the_column(
 
 
 def test_the_effect_compares_the_two_tagged_versions(spark: SparkSession, order_lines: str) -> None:
-    """per promotion: lines changed, and discount and revenue before and after, by time travel."""
+    """Per promotion: lines changed, and discount and revenue before and after, by time travel."""
     tables.tag_current(spark, order_lines, corrections.BEFORE_TAG)
     corrections.apply(spark, fix_first_line(spark))
     tables.tag_current(spark, order_lines, corrections.AFTER_TAG)

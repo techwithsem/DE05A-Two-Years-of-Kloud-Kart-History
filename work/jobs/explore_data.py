@@ -1,6 +1,6 @@
-"""print the evidence behind every data finding in docs/data_findings.md.
+"""Print the evidence behind every data finding in docs/data_findings.md.
 
-reads the raw exports only (never the clean tables), so the numbers show what
+Reads the raw exports only (never the clean tables), so the numbers show what
 was wrong before the pipeline touched anything.
 """
 
@@ -16,19 +16,19 @@ from kloudkart.cli import options
 from kloudkart.session import get_spark
 from kloudkart.settings import NEW_ORDER_EXPORTS_FROM, DataPaths
 
-# a normal order is recorded within a minute of its purchase event
+# A normal order is recorded within a minute of its purchase event
 SLOW_RECORDING_SECONDS = 1800
-# an export settles orders older than about a week
+# An export settles orders older than about a week
 RECENT_ORDER_DAYS = 7
-# quantities this large are bulk buys, not shoppers
+# Quantities this large are bulk buys, not shoppers
 BULK_QUANTITY = 20
-# the two order systems, as pivot columns
+# The two order systems, as pivot columns
 _SYSTEMS: list[bool | float | int | str] = ["old", "new"]
 
 
 @dataclass(frozen=True)
 class Raw:
-    """the raw exports, read once and shared by every check."""
+    """The raw exports, read once and shared by every check."""
 
     old_events: DataFrame
     new_events: DataFrame
@@ -40,17 +40,17 @@ class Raw:
 
     @cached_property
     def events(self) -> DataFrame:
-        """both storefronts' events in one shape."""
+        """Both storefronts' events in one shape."""
         return events.unify_old(self.old_events).unionByName(events.unify_new(self.new_events))
 
     @cached_property
     def lines(self) -> DataFrame:
-        """both order systems' lines in one shape."""
+        """Both order systems' lines in one shape."""
         return orders.unify(self.old_orders, self.new_orders)
 
 
 def read_raw(spark: SparkSession, paths: DataPaths) -> Raw:
-    """read every source with its written-down schema."""
+    """Read every source with its written-down schema."""
     return Raw(
         old_events=sources.old_events(spark, paths).withColumn("file", F.input_file_name()),
         new_events=sources.new_events(spark, paths).withColumn("file", F.input_file_name()),
@@ -63,14 +63,14 @@ def read_raw(spark: SparkSession, paths: DataPaths) -> Raw:
 
 
 def event_names(raw: Raw) -> DataFrame:
-    """event type names written by each storefront."""
+    """Event type names written by each storefront."""
     old = raw.old_events.groupBy("event_type").count().withColumn("storefront", F.lit("old"))
     new = raw.new_events.groupBy("event_type").count().withColumn("storefront", F.lit("new"))
     return old.unionByName(new).orderBy("storefront", "event_type")
 
 
 def price_unit(raw: Raw) -> DataFrame:
-    """typical new price divided by typical old price for the same product (100 = pesewas)."""
+    """Typical new price divided by typical old price for the same product (100 = pesewas)."""
     old = raw.old_events.groupBy("product_id").agg(F.median("price_ghs").alias("old_price"))
     new = raw.new_events.groupBy("product_id").agg(F.median("price_pesewas").alias("new_price"))
     ratio = F.try_divide(F.col("new_price"), F.col("old_price"))
@@ -78,7 +78,7 @@ def price_unit(raw: Raw) -> DataFrame:
 
 
 def anonymous_shoppers(raw: Raw) -> DataFrame:
-    """how each storefront writes a shopper who is not logged in."""
+    """How each storefront writes a shopper who is not logged in."""
     return raw.old_events.agg(
         F.count_if(F.col("customer_id").isNull()).alias("old_null"),
         F.count_if(F.col("customer_id") == 0).alias("old_zero"),
@@ -91,7 +91,7 @@ def anonymous_shoppers(raw: Raw) -> DataFrame:
 
 
 def busiest_hours(raw: Raw) -> DataFrame:
-    """top hours of the day per storefront; the same peak means no hidden timezone shift."""
+    """Top hours of the day per storefront; the same peak means no hidden timezone shift."""
     hour = F.hour("event_ts").alias("hour")
     return (
         raw.events.groupBy("source_platform", hour)
@@ -103,20 +103,20 @@ def busiest_hours(raw: Raw) -> DataFrame:
 
 
 def arrival_delay(raw: Raw) -> DataFrame:
-    """days between an event and the new-storefront folder it was filed in."""
+    """Days between an event and the new-storefront folder it was filed in."""
     late = F.datediff("ingest_date", F.to_date("event_ts")).alias("days_late")
     return raw.new_events.groupBy(late).count().orderBy("days_late")
 
 
 def old_folder_month(raw: Raw) -> DataFrame:
-    """old-storefront events filed in the folder of a later month."""
+    """Old-storefront events filed in the folder of a later month."""
     folder = F.make_date("year", "month", F.lit(1))
     later = folder > F.to_date(F.date_trunc("month", "event_ts"))
     return raw.old_events.groupBy(later.alias("in_later_month_folder")).count()
 
 
 def files_per_folder(raw: Raw) -> DataFrame:
-    """how many files each new-storefront day folder holds (many tiny files = slow reads)."""
+    """How many files each new-storefront day folder holds (many tiny files = slow reads)."""
     per_folder = raw.new_events.groupBy("ingest_date").agg(F.count_distinct("file").alias("files"))
     return per_folder.groupBy("files").agg(
         F.count("*").alias("folders"), F.min("ingest_date"), F.max("ingest_date")
@@ -124,7 +124,7 @@ def files_per_folder(raw: Raw) -> DataFrame:
 
 
 def resent_events(raw: Raw) -> DataFrame:
-    """event ids that arrived more than once, by the file each copy came from."""
+    """Event ids that arrived more than once, by the file each copy came from."""
     copies = raw.new_events.groupBy("event_id").count().filter(F.col("count") > 1)
     return (
         raw.new_events.join(copies.select("event_id"), "event_id")
@@ -135,14 +135,14 @@ def resent_events(raw: Raw) -> DataFrame:
 
 
 def exported_twice(raw: Raw) -> DataFrame:
-    """order lines exported more than once, and the status each export gave them."""
+    """Order lines exported more than once, and the status each export gave them."""
     times = raw.lines.groupBy("order_id", "line_no").agg(F.count("*").alias("exports"))
     twice = raw.lines.join(times.filter(F.col("exports") > 1), ["order_id", "line_no"])
     return twice.groupBy("export_date", "status").count().orderBy("export_date", "status")
 
 
 def clock_gap(raw: Raw) -> DataFrame:
-    """seconds from the purchase event to the recorded order time, per channel and period."""
+    """Seconds from the purchase event to the recorded order time, per channel and period."""
     bought = (
         raw.events.filter(F.col("event_type") == "purchase")
         .groupBy("order_id")
@@ -163,14 +163,14 @@ def clock_gap(raw: Raw) -> DataFrame:
 
 
 def pending_status(raw: Raw) -> DataFrame:
-    """order status by how many days before the export the order was made."""
+    """Order status by how many days before the export the order was made."""
     days = F.datediff("exported_at", "order_ts")
     window = F.when(days <= RECENT_ORDER_DAYS, "made in the last 7 days").otherwise("older")
     return raw.lines.groupBy(window.alias("made"), "status").count().orderBy("made", "status")
 
 
 def correction_list(raw: Raw) -> DataFrame:
-    """finance's rows: repeated, pointing at missing lines, and by reason."""
+    """Finance's rows: repeated, pointing at missing lines, and by reason."""
     found = raw.lines.select("order_id", "line_no").distinct().withColumn("found", F.lit(1))
     repeats = raw.corrections.groupBy(*raw.corrections.columns).count()
     return (
@@ -185,7 +185,7 @@ def correction_list(raw: Raw) -> DataFrame:
 
 
 def special_lines(raw: Raw) -> DataFrame:
-    """zero-price free gifts and very large quantities (a reseller)."""
+    """Zero-price free gifts and very large quantities (a reseller)."""
     return raw.lines.agg(
         F.count_if(F.col("promo_code") == "FREEGIFT").alias("free_gift_lines"),
         F.count_if(F.col("unit_price_ghs") == 0).alias("zero_price_lines"),
@@ -197,7 +197,7 @@ def special_lines(raw: Raw) -> DataFrame:
 
 
 def quiet_days(raw: Raw) -> DataFrame:
-    """days in the history with no events at all."""
+    """Days in the history with no events at all."""
     days = raw.events.select(F.to_date("event_ts").alias("day")).distinct()
     every_day = days.agg(F.min("day").alias("first"), F.max("day").alias("last")).select(
         F.explode(F.sequence("first", "last")).alias("day")
@@ -206,7 +206,7 @@ def quiet_days(raw: Raw) -> DataFrame:
 
 
 def busiest_product(raw: Raw) -> DataFrame:
-    """share of events for the most viewed products (one far ahead means uneven work)."""
+    """Share of events for the most viewed products (one far ahead means uneven work)."""
     total = raw.events.filter(F.col("product_id").isNotNull()).count()
     return (
         raw.events.filter(F.col("product_id").isNotNull())
@@ -219,7 +219,7 @@ def busiest_product(raw: Raw) -> DataFrame:
 
 
 def customer_ids(raw: Raw) -> DataFrame:
-    """how each order system writes a customer id: a number before the switch, text after."""
+    """How each order system writes a customer id: a number before the switch, text after."""
     old = raw.old_orders.select(F.lit("old").alias("system"), F.col("customer_id").cast("string"))
     new = raw.new_orders.select(F.lit("new").alias("system"), "customer_id")
     return (
@@ -234,7 +234,7 @@ def customer_ids(raw: Raw) -> DataFrame:
 
 
 def searches(raw: Raw) -> DataFrame:
-    """searches carry no product and no price, by design; other events always have a product."""
+    """Searches carry no product and no price, by design; other events always have a product."""
     return raw.events.groupBy((F.col("event_type") == "search").alias("is_search")).agg(
         F.count("*").alias("events"),
         F.count_if(F.col("product_id").isNull()).alias("no_product"),
@@ -243,7 +243,7 @@ def searches(raw: Raw) -> DataFrame:
 
 
 def product_launches(raw: Raw) -> DataFrame:
-    """products launched part way through, and any event seen before its product launched."""
+    """Products launched part way through, and any event seen before its product launched."""
     seen = raw.events.groupBy("product_id").agg(F.min(F.to_date("event_ts")).alias("first_event"))
     history_start = seen.agg(F.min("first_event").alias("history_start"))
     return (
@@ -257,7 +257,7 @@ def product_launches(raw: Raw) -> DataFrame:
 
 
 def cities(raw: Raw) -> DataFrame:
-    """order lines per city before and after the switch (a steady share means a real market)."""
+    """Order lines per city before and after the switch (a steady share means a real market)."""
     system = F.when(F.col("export_date") >= NEW_ORDER_EXPORTS_FROM, "new").otherwise("old")
     return (
         raw.lines.withColumn("system", system)
@@ -269,7 +269,7 @@ def cities(raw: Raw) -> DataFrame:
 
 
 def promotion_times(raw: Raw) -> DataFrame:
-    """promotion start minutes and lengths in hours."""
+    """Promotion start minutes and lengths in hours."""
     hours = (F.unix_timestamp("ends_at_local") - F.unix_timestamp("starts_at_local")) / 3600
     return raw.promotions.groupBy(
         F.minute("starts_at_local").alias("start_minute"), hours.alias("hours")
@@ -301,7 +301,7 @@ CHECKS: list[Callable[[Raw], DataFrame]] = [
 
 
 def main() -> None:
-    """run every check and print its result under its own heading."""
+    """Run every check and print its result under its own heading."""
     args = options(__doc__ or "")
     spark = get_spark("explore_data")
     raw = read_raw(spark, DataPaths(args.data))
